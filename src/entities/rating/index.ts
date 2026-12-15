@@ -1,3 +1,5 @@
+export { ratingRepository } from './api/ratingRepository';
+export type { RatingRepository } from './api/ratingRepository';
 export {
   RATING_COMMENT_MAX_LENGTH,
   RATING_MAX_SCORE,
