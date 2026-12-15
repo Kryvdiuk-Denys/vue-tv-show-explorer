@@ -9,12 +9,14 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "type-check": "vue-tsc --noEmit",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "vitest run"
   },
   "dependencies": {
     "pinia": "^3.0.3",
     "vue": "^3.5.13",
-    "vue-router": "^4.5.0"
+    "vue-router": "^4.5.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
@@ -27,6 +29,7 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.19.1",
     "vite": "^6.0.7",
+    "vitest": "^5.1.2",
     "vue-tsc": "^2.2.0"
   }
 }
