@@ -7,4 +7,5 @@ export {
   ratingFormSchema,
 } from './model/ratingSchema';
 export type { RatingFormValues } from './model/ratingSchema';
+export { useRatingStore } from './model/ratingStore';
 export type { Rating, RatingInput } from './model/types';
