@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
 
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -35,4 +35,4 @@ export const router = createRouter({
     },
   ],
   scrollBehavior: () => ({ top: 0 }),
-})
+});
