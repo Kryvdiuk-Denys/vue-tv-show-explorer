@@ -1,0 +1,1 @@
+export { useQuerySync } from './useQuerySync';
