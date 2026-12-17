@@ -16,6 +16,9 @@ export default tseslint.config(
       globals: {
         ...globals.browser,
       },
+      parserOptions: {
+        parser: tseslint.parser,
+      },
     },
   },
 )
