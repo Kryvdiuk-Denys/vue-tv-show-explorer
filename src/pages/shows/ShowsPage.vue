@@ -1,6 +1,7 @@
+<script setup lang="ts">
+import { ShowCatalog } from '@/widgets/show-catalog';
+</script>
+
 <template>
-  <section class="page">
-    <h1>Каталог серіалів</h1>
-    <p>Каталог і пошук серіалів будуть реалізовані в цьому розділі.</p>
-  </section>
+  <ShowCatalog />
 </template>
