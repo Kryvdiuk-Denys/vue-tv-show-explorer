@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia } from 'pinia';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -54,12 +55,15 @@ async function mountCatalog(path = '/shows') {
   });
   await router.push(path);
   await router.isReady();
-  const wrapper = mount(ShowCatalog, { global: { plugins: [router] } });
+  const wrapper = mount(ShowCatalog, {
+    global: { plugins: [createPinia(), router] },
+  });
   return { wrapper, router };
 }
 
 describe('ShowCatalog', () => {
   beforeEach(() => {
+    localStorage.clear();
     vi.mocked(getShows).mockReset();
     vi.mocked(searchShows).mockReset();
   });
