@@ -11,10 +11,6 @@ const BLOCK_TAG = /<\/?(?:p|br|div|li|ul|ol|h[1-6])\b[^>]*>/gi;
 const ANY_TAG = /<[^>]*>/g;
 const ENTITY = /&(?:(amp|lt|gt|quot|apos|nbsp)|#(\d{1,7}));/g;
 
-/**
- * Transforms HTML-fragment (exmp, summary from TVmaze) into txt,
- * to show safely with v-html.
- */
 export function stripHtml(html: string): string {
   return html
     .replace(BLOCK_TAG, ' ')
