@@ -2,7 +2,6 @@ import { storedRatingSchema, storedRatingsSchema } from '../model/ratingSchema';
 import type { Rating, RatingInput } from '../model/types';
 
 export const RATINGS_STORAGE_KEY = 'tv-show-explorer:ratings';
-/** Small latency to simulate network delay: local storage is instant, but UI should show pending state. */
 export const DEFAULT_LATENCY_MS = 300;
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
@@ -24,11 +23,6 @@ function delay(ms: number): Promise<void> {
   return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
 }
 
-/**
- * A Repository for ratings. TVmaze does not support saving ratings; data
- * belongs to the application; stored in localStorage; the contract (Promise) is the same,
- * as in the server-side Repository, so the UI handles loading, error and retry uniformly.
- */
 export function createRatingRepository(options: RatingRepositoryOptions = {}): RatingRepository {
   const storageKey = options.storageKey ?? RATINGS_STORAGE_KEY;
   const latencyMs = options.latencyMs ?? DEFAULT_LATENCY_MS;

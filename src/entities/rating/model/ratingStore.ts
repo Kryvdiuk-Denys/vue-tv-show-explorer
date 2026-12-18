@@ -4,7 +4,6 @@ import { computed, ref } from 'vue';
 import { ratingRepository, type RatingRepository } from '../api/ratingRepository';
 import type { Rating, RatingInput } from './types';
 
-/** Factory function for creating a rating store, allowing for dependency injection in tests. */
 export function defineRatingStore(repository: RatingRepository) {
   return defineStore('rating', () => {
     const ratings = ref<Rating[]>([]);
@@ -26,7 +25,6 @@ export function defineRatingStore(repository: RatingRepository) {
       return ratings.value.find((rating) => rating.showId === showId);
     }
 
-    /** Loads ratings once; parallel calls share one request. */
     function load(force = false): Promise<void> {
       if (isLoaded.value && !force) {
         return Promise.resolve();
