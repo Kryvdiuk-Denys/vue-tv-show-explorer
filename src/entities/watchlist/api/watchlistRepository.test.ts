@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+
+import { createWatchlistRepository } from "./watchlistRepository";
+import type { WatchlistStorage } from "./watchlistRepository";
+import type { WatchlistEntry } from "../model/types";
+
+function createMemoryStorage(): WatchlistStorage {
+  const values = new Map<string, string>();
+
+  return {
+    getItem(key) {
+      return values.get(key) ?? null;
+    },
+    setItem(key, value) {
+      values.set(key, value);
+    },
+  };
+}
+
+describe("watchlistRepository", () => {
+  it("зберігає й відновлює записи через DTO", () => {
+    const repository = createWatchlistRepository(createMemoryStorage());
+    const entries: WatchlistEntry[] = [
+      {
+        show: {
+          id: 1,
+          name: "Example show",
+          image: "https://example.com/poster.jpg",
+        },
+        status: "watched",
+        watchedAt: "2099-12-31",
+      },
+    ];
+
+    repository.saveAll(entries);
+
+    expect(repository.getAll()).toEqual(entries);
+  });
+
+  it("повідомляє про некоректний JSON у сховищі", () => {
+    const storage = createMemoryStorage();
+    storage.setItem("vue-tv-show-explorer:watchlist", "{invalid");
+
+    const repository = createWatchlistRepository(storage);
+
+    expect(() => repository.getAll()).toThrow(
+      "Дані watchlist у localStorage пошкоджені.",
+    );
+  });
+});

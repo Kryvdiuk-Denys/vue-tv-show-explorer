@@ -18,7 +18,7 @@ defineEmits<{
       :src="show.image"
       :alt="`${show.name} poster`"
       loading="lazy"
-    />
+    >
     <div class="show-card__content">
       <h2 class="show-card__title">
         {{ show.name }}
@@ -27,12 +27,23 @@ defineEmits<{
         <span v-if="show.premiered">{{ show.premiered.slice(0, 4) }}</span>
         <span v-if="show.rating !== null">★ {{ show.rating.toFixed(1) }}</span>
       </p>
-      <ul v-if="show.genres.length" class="show-card__genres" aria-label="Жанри">
-        <li v-for="genre in show.genres" :key="genre">
+      <ul
+        v-if="show.genres.length"
+        class="show-card__genres"
+        aria-label="Жанри"
+      >
+        <li
+          v-for="genre in show.genres"
+          :key="genre"
+        >
           {{ genre }}
         </li>
       </ul>
-      <button class="show-card__button" type="button" @click="$emit('select', show.id)">
+      <button
+        class="show-card__button"
+        type="button"
+        @click="$emit('select', show.id)"
+      >
         Детальніше
       </button>
     </div>

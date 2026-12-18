@@ -1,6 +1,278 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { RouterLink } from "vue-router";
+
+import { WatchlistForm } from "@/features/toggle-watchlist";
+import { useWatchlist, WATCHLIST_STATUS_LABELS } from "@/entities/watchlist";
+import type { WatchlistEntryInput } from "@/entities/watchlist";
+
+const watchlist = useWatchlist();
+const itemErrors = ref<Record<number, string>>({});
+
+function updateEntry(showId: number, input: WatchlistEntryInput) {
+  itemErrors.value[showId] = "";
+
+  try {
+    watchlist.update(showId, input);
+  } catch (cause) {
+    itemErrors.value[showId] =
+      cause instanceof Error ? cause.message : "Не вдалося оновити запис.";
+  }
+}
+
+function removeEntry(showId: number) {
+  itemErrors.value[showId] = "";
+
+  try {
+    watchlist.remove(showId);
+  } catch (cause) {
+    itemErrors.value[showId] =
+      cause instanceof Error ? cause.message : "Не вдалося видалити серіал.";
+  }
+}
+</script>
+
 <template>
-  <section class="page">
-    <h1>Мій watchlist</h1>
-    <p>Тут будуть збережені серіали та їхній статус перегляду.</p>
+  <section class="watchlist page">
+    <header class="watchlist__header">
+      <div>
+        <h1>Мій watchlist</h1>
+        <p>Керуй серіалами та статусом перегляду.</p>
+      </div>
+      <RouterLink to="/shows">
+        До каталогу
+      </RouterLink>
+    </header>
+
+    <p 
+      v-if="watchlist.error" 
+      class="watchlist__error" 
+      role="alert"
+    >
+      {{ watchlist.error }}
+      <button 
+        type="button"
+        @click="watchlist.load"
+      >
+        Спробувати завантажити знову
+      </button>
+    </p>
+
+    <p
+      v-if="
+        watchlist.isLoaded && !watchlist.error && watchlist.entries.length === 0
+      "
+      class="watchlist__empty"
+    >
+      Watchlist поки порожній. Додай серіал із
+      <RouterLink to="/shows">
+        каталогу
+      </RouterLink>.
+    </p>
+
+    <TransitionGroup
+      name="watchlist-list"
+      tag="ul"
+      class="watchlist__list"
+    >
+      <li
+        v-for="entry in watchlist.entries"
+        :key="entry.show.id"
+        class="watchlist__item"
+      >
+        <img
+          v-if="entry.show.image"
+          class="watchlist__image"
+          :src="entry.show.image"
+          :alt="`${entry.show.name} poster`"
+          loading="lazy"
+        >
+        <div
+          v-else
+          class="watchlist__image watchlist__image--empty"
+          aria-hidden="true"
+        >
+          Без постера
+        </div>
+
+        <div class="watchlist__content">
+          <h2>
+            <RouterLink
+              :to="{ name: 'show-details', params: { id: entry.show.id } }"
+            >
+              {{ entry.show.name }}
+            </RouterLink>
+          </h2>
+
+          <p class="watchlist__status">
+            Статус: {{ WATCHLIST_STATUS_LABELS[entry.status] }}
+          </p>
+
+          <p 
+            v-if="entry.watchedAt" 
+            class="watchlist__date"
+          >
+            Дата перегляду:
+            <time :datetime="entry.watchedAt">{{ entry.watchedAt }}</time>
+          </p>
+
+          <WatchlistForm
+            :key="entry.show.id"
+            :initial-status="entry.status"
+            :initial-watched-at="entry.watchedAt"
+            submit-label="Зберегти зміни"
+            @save="updateEntry(entry.show.id, $event)"
+          />
+
+          <p
+            v-if="itemErrors[entry.show.id]"
+            class="watchlist__error"
+            role="alert"
+          >
+            {{ itemErrors[entry.show.id] }}
+          </p>
+
+          <button
+            class="watchlist__remove"
+            type="button"
+            @click="removeEntry(entry.show.id)"
+          >
+            Видалити зі списку
+          </button>
+        </div>
+      </li>
+    </TransitionGroup>
   </section>
 </template>
+
+<style scoped>
+.watchlist {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.watchlist__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.watchlist__header h1,
+.watchlist__header p {
+  margin: 0;
+}
+
+.watchlist__header p {
+  margin-top: 0.4rem;
+  color: #475569;
+}
+
+.watchlist__empty,
+.watchlist__error {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.watchlist__error {
+  color: #991b1b;
+  background: #fef2f2;
+}
+
+.watchlist__error button {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.watchlist__list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watchlist__item {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #e1e6ef;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.watchlist__image {
+  width: 7rem;
+  min-height: 10rem;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  background: #e2e8f0;
+}
+
+.watchlist__image--empty {
+  display: grid;
+  place-items: center;
+  color: #475569;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.watchlist__content {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+}
+
+.watchlist__content h2,
+.watchlist__status,
+.watchlist__date {
+  margin: 0;
+}
+
+.watchlist__content h2 {
+  font-size: 1.15rem;
+}
+
+.watchlist__remove {
+  width: fit-content;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #b91c1c;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.watchlist-list-enter-active,
+.watchlist-list-leave-active,
+.watchlist-list-move {
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.watchlist-list-enter-from,
+.watchlist-list-leave-to {
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+
+.watchlist-list-leave-active {
+  position: absolute;
+}
+
+@media (max-width: 520px) {
+  .watchlist__item {
+    grid-template-columns: 1fr;
+  }
+
+  .watchlist__image {
+    width: 100%;
+    max-height: 18rem;
+  }
+}
+</style>
