@@ -17,6 +17,7 @@ describe('app router', () => {
     expect(new Set(pageRoutes.map((route) => route.name))).toEqual(new Set([
       'not-found',
       'about',
+      'ratings',
       'watchlist',
       'show-details',
       'shows',
@@ -41,7 +42,7 @@ describe('app router', () => {
     '/shows/12345678901234567890',
     '/shows/not-a-number',
     '/unknown',
-    '/ratings',
+    '/settings',
   ])(
     'redirects invalid path "%s" to the 404 page',
     async (path) => {
