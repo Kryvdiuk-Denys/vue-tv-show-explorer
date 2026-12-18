@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, onScopeDispose, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onScopeDispose, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 
-import { SearchBar, useDebouncedSearch } from '@/features/search-shows';
-import { getShows, searchShows, ShowCard } from '@/entities/show';
-import type { Show } from '@/entities/show';
-import { useQuerySync } from '@/shared/lib';
-import { ShowPagination } from '@/shared/ui';
+import { SearchBar, useDebouncedSearch } from "@/features/search-shows";
+import { WatchlistToggle } from "@/features/toggle-watchlist";
+import { getShows, searchShows, ShowCard, type Show } from "@/entities/show";
+import { useQuerySync } from "@/shared/lib";
+import { ShowPagination } from "@/shared/ui";
 
 const router = useRouter();
 const { query, setQuery } = useQuerySync();
@@ -15,26 +15,26 @@ const { searchTerm } = useDebouncedSearch();
 const shows = ref<Show[]>([]);
 const hasNextPage = ref(false);
 const isLoading = ref(false);
-const errorMessage = ref('');
+const errorMessage = ref("");
 const retryKey = ref(0);
 let activeController: AbortController | undefined;
 
 function queryString(key: string): string {
   const value = query.value[key];
-  return typeof value === 'string' ? value : '';
+  return typeof value === "string" ? value : "";
 }
 
 const page = computed(() => {
-  const parsedPage = Number.parseInt(queryString('page'), 10);
+  const parsedPage = Number.parseInt(queryString("page"), 10);
   return Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 });
 
-const activeGenre = computed(() => queryString('genre'));
+const activeGenre = computed(() => queryString("genre"));
 const sortMode = computed(() => {
-  const sort = queryString('sort');
-  const order = queryString('order');
-  if (sort === 'rating') return order === 'asc' ? 'rating-asc' : 'rating-desc';
-  return order === 'desc' ? 'name-desc' : 'name-asc';
+  const sort = queryString("sort");
+  const order = queryString("order");
+  if (sort === "rating") return order === "asc" ? "rating-asc" : "rating-desc";
+  return order === "desc" ? "name-desc" : "name-asc";
 });
 
 const genres = computed(() => {
@@ -49,28 +49,30 @@ const visibleShows = computed(() => {
     : [...shows.value];
 
   return filtered.sort((a, b) => {
-    if (sortMode.value.startsWith('rating')) {
+    if (sortMode.value.startsWith("rating")) {
       const ratingA = a.rating ?? -1;
       const ratingB = b.rating ?? -1;
-      return sortMode.value.endsWith('asc') ? ratingA - ratingB : ratingB - ratingA;
+      return sortMode.value.endsWith("asc")
+        ? ratingA - ratingB
+        : ratingB - ratingA;
     }
 
     const nameOrder = a.name.localeCompare(b.name);
-    return sortMode.value.endsWith('desc') ? -nameOrder : nameOrder;
+    return sortMode.value.endsWith("desc") ? -nameOrder : nameOrder;
   });
 });
 
-const isSearchMode = computed(() => queryString('q').trim().length > 0);
+const isSearchMode = computed(() => queryString("q").trim().length > 0);
 
 watch(
-  [() => queryString('q'), page, retryKey],
+  [() => queryString("q"), page, retryKey],
   async ([searchQuery, currentPage]) => {
     activeController?.abort();
     const controller = new AbortController();
     activeController = controller;
 
     isLoading.value = true;
-    errorMessage.value = '';
+    errorMessage.value = "";
     shows.value = [];
     hasNextPage.value = false;
 
@@ -85,7 +87,9 @@ watch(
     } catch (error) {
       if (controller.signal.aborted) return;
       errorMessage.value =
-        error instanceof Error ? error.message : 'Не вдалося завантажити серіали.';
+        error instanceof Error
+          ? error.message
+          : "Не вдалося завантажити серіали.";
     } finally {
       if (activeController === controller) {
         isLoading.value = false;
@@ -99,7 +103,7 @@ watch(
 onScopeDispose(() => activeController?.abort());
 
 function updateSort(value: string) {
-  const [sort, order] = value.split('-');
+  const [sort, order] = value.split("-");
   void setQuery({ sort, order, page: null });
 }
 
@@ -112,7 +116,7 @@ function changePage(nextPage: number) {
 }
 
 function openShow(id: number) {
-  void router.push({ name: 'show-details', params: { id } });
+  void router.push({ name: "show-details", params: { id } });
 }
 
 function retry() {
@@ -138,12 +142,17 @@ function retry() {
           @change="updateGenre(($event.target as HTMLSelectElement).value)"
         >
           <option value="">Усі жанри</option>
-          <option v-for="genre in genres" :key="genre" :value="genre">{{ genre }}</option>
+          <option v-for="genre in genres" :key="genre" :value="genre">
+            {{ genre }}
+          </option>
         </select>
       </label>
       <label>
         Сортування
-        <select :value="sortMode" @change="updateSort(($event.target as HTMLSelectElement).value)">
+        <select
+          :value="sortMode"
+          @change="updateSort(($event.target as HTMLSelectElement).value)"
+        >
           <option value="name-asc">Назва: A–Z</option>
           <option value="name-desc">Назва: Z–A</option>
           <option value="rating-desc">Рейтинг: спочатку найвищий</option>
@@ -152,22 +161,37 @@ function retry() {
       </label>
     </div>
 
-    <p v-if="isLoading" class="catalog__message" role="status">Завантаження серіалів…</p>
+    <p v-if="isLoading" class="catalog__message" role="status">
+      Завантаження серіалів…
+    </p>
 
-    <div v-else-if="errorMessage" class="catalog__message catalog__message--error" role="alert">
+    <div
+      v-else-if="errorMessage"
+      class="catalog__message catalog__message--error"
+      role="alert"
+    >
       <p>{{ errorMessage }}</p>
       <button type="button" @click="retry">Спробувати ще раз</button>
     </div>
 
     <p v-else-if="visibleShows.length === 0" class="catalog__message">
       {{
-        isSearchMode ? 'За вашим запитом нічого не знайдено.' : 'На цій сторінці серіалів немає.'
+        isSearchMode
+          ? "За вашим запитом нічого не знайдено."
+          : "На цій сторінці серіалів немає."
       }}
     </p>
 
     <template v-else-if="visibleShows.length > 0">
       <div class="catalog__grid">
-        <ShowCard v-for="show in visibleShows" :key="show.id" :show="show" @select="openShow" />
+        <article
+          v-for="show in visibleShows"
+          :key="show.id"
+          class="catalog__item"
+        >
+          <ShowCard :show="show" @select="openShow" />
+          <WatchlistToggle :show="show" />
+        </article>
       </div>
     </template>
 
@@ -252,5 +276,11 @@ function retry() {
   color: white;
   cursor: pointer;
   font: inherit;
+}
+
+.catalog__item {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
 }
 </style>

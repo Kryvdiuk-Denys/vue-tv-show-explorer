@@ -17,7 +17,7 @@ defineEmits<{
       placeholder="Наприклад, Friends"
       autocomplete="off"
       @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-    />
+    >
   </label>
 </template>
 

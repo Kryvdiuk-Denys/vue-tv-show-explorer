@@ -11,8 +11,15 @@ defineEmits<{
 </script>
 
 <template>
-  <nav class="pagination" aria-label="Сторінки каталогу">
-    <button type="button" :disabled="disabled || page <= 1" @click="$emit('page-change', page - 1)">
+  <nav
+    class="pagination"
+    aria-label="Сторінки каталогу"
+  >
+    <button
+      type="button"
+      :disabled="disabled || page <= 1"
+      @click="$emit('page-change', page - 1)"
+    >
       Попередня
     </button>
     <span>Сторінка {{ page }}</span>
