@@ -9,6 +9,12 @@ import { useQuerySync } from "@/shared/lib";
 import { ShowPagination } from "@/shared/ui";
 
 import { WatchlistToggle } from '@/features/toggle-watchlist';
+import { SearchBar, useDebouncedSearch } from '@/features/search-shows';
+import { getShows, searchShows, ShowCard } from '@/entities/show';
+import type { Show } from '@/entities/show';
+import { useQuerySync } from '@/shared/lib';
+import { ShowPagination } from '@/shared/ui';
+
 
 const router = useRouter();
 const { query, setQuery } = useQuerySync();
@@ -82,7 +88,7 @@ watch(
       if (searchQuery.trim()) {
         shows.value = await searchShows(searchQuery.trim(), controller.signal);
       } else {
-        const result = await getShowsPage(currentPage, controller.signal);
+        const result = await getShows(currentPage, controller.signal);
         shows.value = result.shows;
         hasNextPage.value = result.hasNextPage;
       }

@@ -1,4 +1,4 @@
-export { getShowsPage, searchShows } from './api/showRepository';
+export { getShows, searchShows } from './api/showRepository';
 export type { ShowPage } from './api/showRepository';
 export type { Show } from './model/show';
 export { default as ShowCard } from './ui/ShowCard.vue';
