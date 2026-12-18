@@ -1,0 +1,1 @@
+export { ShowPagination } from './pagination';
