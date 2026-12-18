@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-
 import { defineComponent } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';

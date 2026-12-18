@@ -8,7 +8,6 @@ export const RATING_COMMENT_MAX_LENGTH = 500;
 
 const SCORE_MESSAGE = `Оберіть оцінку від ${RATING_MIN_SCORE} до ${RATING_MAX_SCORE}`;
 
-/** Rating form scheme: messages are displayed near the corresponding fields. */
 export const ratingFormSchema = z.object({
   score: z
     .number({ required_error: SCORE_MESSAGE, invalid_type_error: SCORE_MESSAGE })
@@ -26,7 +25,6 @@ export const ratingFormSchema = z.object({
 
 export type RatingFormValues = z.infer<typeof ratingFormSchema>;
 
-/** Schema for the record stored in localStorage. Used for validating data when reading from storage. */
 export const storedRatingSchema = z.object({
   showId: z.number().int().positive(),
   score: z.number().int().min(RATING_MIN_SCORE).max(RATING_MAX_SCORE),
