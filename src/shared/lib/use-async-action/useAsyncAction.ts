@@ -6,13 +6,6 @@ function toError(value: unknown): Error {
   return value instanceof Error ? value : new Error(String(value));
 }
 
-/**
- * Wraps an asynchronous operation with states idle | pending | success | error
- * and is able to retry the last call with the same arguments.
- *
- * If RUN is called multiple times in succession, the results of stale calls are ignored,
- * so rapid parameter changes do not overwrite fresh data with an old response.
- */
 export function useAsyncAction<TArgs extends unknown[], TResult>(
   action: (...args: TArgs) => Promise<TResult>,
 ) {
@@ -53,12 +46,10 @@ export function useAsyncAction<TArgs extends unknown[], TResult>(
     }
   }
 
-  /** Retries the last call to run with the same arguments. */
   function retry(): Promise<Awaited<TResult> | undefined> {
     return lastArgs ? run(...lastArgs) : Promise.resolve(undefined);
   }
 
-  /** Resets the state to idle and discards the results of any pending requests. */
   function reset(): void {
     currentRun += 1;
     status.value = 'idle';

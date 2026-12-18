@@ -5,7 +5,6 @@ export interface EpisodeSeason {
   episodes: Episode[];
 }
 
-/** Groups episodes by season; seasons are sorted in ascending order, episode order is preserved. */
 export function groupEpisodesBySeason(episodes: readonly Episode[]): EpisodeSeason[] {
   const bySeason = new Map<number, Episode[]>();
 

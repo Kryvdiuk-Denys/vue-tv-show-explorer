@@ -7,10 +7,6 @@ import type { Show } from './show';
 
 export type ShowFetcher = (id: number, signal?: AbortSignal) => Promise<Show>;
 
-/**
- * Server state of one show: loading by id, aborting stale requests on id change,
- * separate loading / error / not-found states and retry.
- */
 export function useShowDetails(
   showId: MaybeRefOrGetter<number>,
   fetchShow: ShowFetcher = getShowById,

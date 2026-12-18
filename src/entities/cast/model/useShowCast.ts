@@ -4,10 +4,6 @@ import { useAsyncAction } from '@/shared/lib/use-async-action';
 
 import { castRepository, type CastRepository } from '../api/castRepository';
 
-/**
- * Server state of cast data: loading by show id, aborting stale
- * requests on id change, loading/error/empty states and retry.
- */
 export function useShowCast(
   showId: MaybeRefOrGetter<number>,
   repository: CastRepository = castRepository,

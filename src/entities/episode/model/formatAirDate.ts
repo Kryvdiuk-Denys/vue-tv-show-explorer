@@ -1,6 +1,5 @@
 const UNKNOWN_DATE = 'Дата невідома';
 
-/** Converts YYYY-MM-DD to a localized date, for example «24 червня 2013 р.» */
 export function formatAirDate(airDate: string | null, locale = 'uk-UA'): string {
   if (!airDate) {
     return UNKNOWN_DATE;

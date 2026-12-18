@@ -5,11 +5,6 @@ import { useAsyncAction } from '@/shared/lib/use-async-action';
 import { episodeRepository, type EpisodeRepository } from '../api/episodeRepository';
 import { groupEpisodesBySeason } from './groupEpisodesBySeason';
 
-/**
- * Server state of episode data: loading, grouping by seasons and selected season.
- * By default, the last season is displayed; if the selected season is no longer available
- * (for example, after switching to another show), the selection is reset.
- */
 export function useShowEpisodes(
   showId: MaybeRefOrGetter<number>,
   repository: EpisodeRepository = episodeRepository,

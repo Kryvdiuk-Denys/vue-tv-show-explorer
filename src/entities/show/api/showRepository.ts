@@ -41,7 +41,6 @@ export async function searchShows(query: string, signal?: AbortSignal): Promise<
   return results.map(mapSearchShowDto);
 }
 
-/** Loads one show for the details page. TVmaze answers 404 for an unknown id. */
 export async function getShowById(id: number, signal?: AbortSignal): Promise<Show> {
   if (!Number.isInteger(id) || id < 1) {
     throw new RangeError('Show id must be a positive integer.');
@@ -52,7 +51,6 @@ export async function getShowById(id: number, signal?: AbortSignal): Promise<Sho
   return mapShowDto(dto);
 }
 
-/** True when the error means that TVmaze does not know the requested show. */
 export function isShowNotFoundError(error: unknown): boolean {
   return error instanceof Error && /^TVmaze request failed: 404(?:\s|$)/.test(error.message);
 }
