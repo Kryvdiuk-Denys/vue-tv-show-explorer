@@ -1,38 +1,53 @@
-import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router'
+import type { RouterHistory } from 'vue-router'
 
-export const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: () => import('@/pages/home/HomePage.vue'),
-    },
-    {
-      path: '/shows',
-      name: 'shows',
-      component: () => import('@/pages/shows/ShowsPage.vue'),
-    },
-    {
-      path: '/shows/:id(\\d+)',
-      name: 'show-details',
-      component: () => import('@/pages/show-details/ShowDetailsPage.vue'),
-    },
-    {
-      path: '/watchlist',
-      name: 'watchlist',
-      component: () => import('@/pages/watchlist/WatchlistPage.vue'),
-    },
-    {
-      path: '/about',
-      name: 'about',
-      component: () => import('@/pages/about/AboutPage.vue'),
-    },
-    {
-      path: '/:pathMatch(.*)*',
-      name: 'not-found',
-      component: () => import('@/pages/not-found/NotFoundPage.vue'),
-    },
-  ],
-  scrollBehavior: () => ({ top: 0 }),
-});
+export function createAppRouter(
+  history: RouterHistory = createWebHistory(import.meta.env.BASE_URL),
+) {
+  return createRouter({
+    history,
+    routes: [
+      {
+        path: '/',
+        name: 'home',
+        component: () => import('@/pages/home/HomePage.vue'),
+      },
+      {
+        path: '/shows',
+        name: 'shows',
+        component: () => import('@/pages/shows/ShowsPage.vue'),
+      },
+      {
+        path: '/shows/:id(\\d+)',
+        name: 'show-details',
+        component: () => import('@/pages/show-details/ShowDetailsPage.vue'),
+        beforeEnter: (to) => {
+          const id = Number(to.params.id)
+          return Number.isSafeInteger(id) && id > 0 ? true : { name: 'not-found', replace: true }
+        },
+      },
+      {
+        path: '/watchlist',
+        name: 'watchlist',
+        component: () => import('@/pages/watchlist/WatchlistPage.vue'),
+      },
+      {
+        path: '/about',
+        name: 'about',
+        component: () => import('@/pages/about/AboutPage.vue'),
+      },
+      {
+        path: '/404',
+        name: 'not-found',
+        component: () => import('@/pages/not-found/NotFoundPage.vue'),
+      },
+      {
+        path: '/:pathMatch(.*)*',
+        redirect: { name: 'not-found' },
+      },
+    ],
+    scrollBehavior: () => ({ top: 0 }),
+  })
+}
+
+export const router = createAppRouter()
