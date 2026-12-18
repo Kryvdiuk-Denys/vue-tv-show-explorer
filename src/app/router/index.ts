@@ -45,6 +45,11 @@ export function createAppRouter(
         path: '/:pathMatch(.*)*',
         redirect: { name: 'not-found' },
       },
+      {
+        path: '/ratings',
+        name: 'ratings',
+        component: () => import('@/pages/ratings/RatingsPage.vue'),
+      },
     ],
     scrollBehavior: () => ({ top: 0 }),
   })
