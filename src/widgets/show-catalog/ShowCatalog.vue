@@ -3,18 +3,10 @@ import { computed, onScopeDispose, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import { SearchBar, useDebouncedSearch } from "@/features/search-shows";
-import { getShowsPage, searchShows, ShowCard } from "@/entities/show";
-import type { Show } from "@/entities/show";
+import { WatchlistToggle } from "@/features/toggle-watchlist";
+import { getShows, searchShows, ShowCard, type Show } from "@/entities/show";
 import { useQuerySync } from "@/shared/lib";
 import { ShowPagination } from "@/shared/ui";
-
-import { WatchlistToggle } from '@/features/toggle-watchlist';
-import { SearchBar, useDebouncedSearch } from '@/features/search-shows';
-import { getShows, searchShows, ShowCard } from '@/entities/show';
-import type { Show } from '@/entities/show';
-import { useQuerySync } from '@/shared/lib';
-import { ShowPagination } from '@/shared/ui';
-
 
 const router = useRouter();
 const { query, setQuery } = useQuerySync();
@@ -150,11 +142,7 @@ function retry() {
           @change="updateGenre(($event.target as HTMLSelectElement).value)"
         >
           <option value="">Усі жанри</option>
-          <option 
-            v-for="genre in genres" 
-            :key="genre" 
-            :value="genre"
-          >
+          <option v-for="genre in genres" :key="genre" :value="genre">
             {{ genre }}
           </option>
         </select>
@@ -173,11 +161,7 @@ function retry() {
       </label>
     </div>
 
-    <p 
-      v-if="isLoading" 
-      class="catalog__message" 
-      role="status"
-    >
+    <p v-if="isLoading" class="catalog__message" role="status">
       Завантаження серіалів…
     </p>
 
@@ -187,18 +171,10 @@ function retry() {
       role="alert"
     >
       <p>{{ errorMessage }}</p>
-      <button 
-        type="button" 
-        @click="retry"
-      > 
-        Спробувати ще раз
-      </button>
+      <button type="button" @click="retry">Спробувати ще раз</button>
     </div>
 
-    <p 
-      v-else-if="visibleShows.length === 0"
-      class="catalog__message"
-    >
+    <p v-else-if="visibleShows.length === 0" class="catalog__message">
       {{
         isSearchMode
           ? "За вашим запитом нічого не знайдено."
@@ -208,15 +184,12 @@ function retry() {
 
     <template v-else-if="visibleShows.length > 0">
       <div class="catalog__grid">
-        <article 
-          v-for="show in visibleShows" 
-          :key="show.id" 
+        <article
+          v-for="show in visibleShows"
+          :key="show.id"
           class="catalog__item"
         >
-          <ShowCard 
-            :show="show" 
-            @select="openShow" 
-          />
+          <ShowCard :show="show" @select="openShow" />
           <WatchlistToggle :show="show" />
         </article>
       </div>
