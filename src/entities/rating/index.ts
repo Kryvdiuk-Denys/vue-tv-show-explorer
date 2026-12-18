@@ -9,3 +9,4 @@ export {
 export type { RatingFormValues } from './model/ratingSchema';
 export { useRatingStore } from './model/ratingStore';
 export type { Rating, RatingInput } from './model/types';
+export { default as RatingCard } from './ui/RatingCard.vue';
