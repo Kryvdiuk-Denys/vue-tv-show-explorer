@@ -5,13 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-https://github.com/Kryvdiuk-Denys/vue-tv-show-explorer/pull/12/conflict?name=package-lock.json&ancestor_oid=015052b95c567c42a4e5dd52ba50ad29efca50f7&base_oid=ed16220e5f22702764bbe5b9f7895c6f1d7a5174&head_oid=45b23757516db76af7df476e7d4793ad85ed577b    "build": "vue-tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "type-check": "vue-tsc --noEmit",
     "format": "prettier --write \"src/**/*.{ts,vue,css,json}\"",
     "format:check": "prettier --check \"src/**/*.{ts,vue,css,json}\"",
-    "prepare": "husky"
     "prepare": "husky",
     "test": "vitest run"
   },
@@ -30,8 +29,8 @@ https://github.com/Kryvdiuk-Denys/vue-tv-show-explorer/pull/12/conflict?name=pac
     "eslint-plugin-vue": "^9.32.0",
     "globals": "^15.14.0",
     "husky": "^9.1.7",
-    "prettier": "^3.10.3",
     "jsdom": "^29.1.1",
+    "prettier": "^3.10.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.19.1",
     "vite": "^6.0.7",
