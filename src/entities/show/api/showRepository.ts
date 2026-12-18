@@ -1,15 +1,20 @@
 import { getJson } from '@/shared/api';
 
-import { mapSearchShowDto, mapShowDto } from '../model/show';
-import type { SearchShowDto, Show, ShowDto } from '../model/show';
+import { mapSearchShowDto, mapShowDto } from './showMapper';
+import type { SearchShowDto, ShowDto } from './showDto';
+import type { Show } from '../model/show';
 
 export interface ShowPage {
   shows: Show[];
   hasNextPage: boolean;
 }
 
-export async function getShowsPage(page: number, signal?: AbortSignal): Promise<ShowPage> {
-  const apiPage = Math.max(0, page - 1);
+export async function getShows(page: number, signal?: AbortSignal): Promise<ShowPage> {
+  if (!Number.isInteger(page) || page < 1) {
+    throw new RangeError('Show page must be a positive integer.');
+  }
+
+  const apiPage = page - 1;
   let dtos: ShowDto[];
   try {
     dtos = await getJson<ShowDto[]>(`/shows?page=${apiPage}`, signal);

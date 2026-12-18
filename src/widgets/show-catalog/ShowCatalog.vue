@@ -3,7 +3,7 @@ import { computed, onScopeDispose, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { SearchBar, useDebouncedSearch } from '@/features/search-shows';
-import { getShowsPage, searchShows, ShowCard } from '@/entities/show';
+import { getShows, searchShows, ShowCard } from '@/entities/show';
 import type { Show } from '@/entities/show';
 import { useQuerySync } from '@/shared/lib';
 import { ShowPagination } from '@/shared/ui';
@@ -78,7 +78,7 @@ watch(
       if (searchQuery.trim()) {
         shows.value = await searchShows(searchQuery.trim(), controller.signal);
       } else {
-        const result = await getShowsPage(currentPage, controller.signal);
+        const result = await getShows(currentPage, controller.signal);
         shows.value = result.shows;
         hasNextPage.value = result.hasNextPage;
       }
