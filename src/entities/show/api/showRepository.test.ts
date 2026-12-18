@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getJson } from '@/shared/api';
 
-import { getShowsPage, searchShows } from './showRepository';
+import { getShows, searchShows } from './showRepository';
 
 vi.mock('@/shared/api', () => ({ getJson: vi.fn() }));
 
@@ -22,11 +22,11 @@ describe('showRepository', () => {
     vi.mocked(getJson).mockReset();
   });
 
-  it('converts the one-based page number to TVmaze page index and maps results', async () => {
+  it('converts the one-based page number to TVmaze page index and returns the UI model', async () => {
     vi.mocked(getJson).mockResolvedValue([showDto]);
     const controller = new AbortController();
 
-    const result = await getShowsPage(3, controller.signal);
+    const result = await getShows(3, controller.signal);
 
     expect(getJson).toHaveBeenCalledWith('/shows?page=2', controller.signal);
     expect(result).toEqual({
@@ -49,14 +49,19 @@ describe('showRepository', () => {
   it('returns an empty final page when TVmaze responds with 404', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('TVmaze request failed: 404 Not Found'));
 
-    await expect(getShowsPage(9)).resolves.toEqual({ shows: [], hasNextPage: false });
+    await expect(getShows(9)).resolves.toEqual({ shows: [], hasNextPage: false });
   });
 
   it('propagates non-404 page errors so the UI can show retry', async () => {
     const error = new Error('TVmaze request failed: 503 Service Unavailable');
     vi.mocked(getJson).mockRejectedValue(error);
 
-    await expect(getShowsPage(1)).rejects.toBe(error);
+    await expect(getShows(1)).rejects.toBe(error);
+  });
+
+  it('rejects invalid page numbers before making a request', async () => {
+    await expect(getShows(0)).rejects.toThrow(RangeError);
+    expect(getJson).not.toHaveBeenCalled();
   });
 
   it('encodes a search query and maps search response entries', async () => {
