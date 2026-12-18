@@ -1,0 +1,185 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+
+import { formatAirDate, useShowEpisodes } from '@/entities/episode';
+import { SectionState, type SectionStatus } from '@/shared/ui/section-state';
+
+const props = defineProps<{
+  showId: number;
+}>();
+
+const { seasons, selectedSeason, visibleEpisodes, isLoading, isError, isEmpty, error, retry } =
+  useShowEpisodes(() => props.showId);
+
+const status = computed<SectionStatus>(() => {
+  if (isLoading.value) {
+    return 'loading';
+  }
+
+  if (isError.value) {
+    return 'error';
+  }
+
+  return isEmpty.value ? 'empty' : 'success';
+});
+</script>
+
+<template>
+  <section
+    class="episodes-section"
+    aria-labelledby="episodes-section-title"
+  >
+    <h2
+      id="episodes-section-title"
+      class="episodes-section__title"
+    >
+      Епізоди
+    </h2>
+    <SectionState
+      :status="status"
+      loading-label="Завантажуємо епізоди…"
+      error-message="Не вдалося завантажити епізоди."
+      :detail="error?.message"
+      empty-message="Для цього серіалу TVmaze не має списку епізодів."
+      @retry="retry"
+    >
+      <div class="episodes-section__toolbar">
+        <label
+          class="episodes-section__label"
+          for="episodes-season"
+        >
+          Сезон
+        </label>
+        <select
+          id="episodes-season"
+          v-model.number="selectedSeason"
+          class="episodes-section__select"
+        >
+          <option
+            v-for="item in seasons"
+            :key="item.season"
+            :value="item.season"
+          >
+            Сезон {{ item.season }} ({{ item.episodes.length }})
+          </option>
+        </select>
+      </div>
+      <ol class="episodes-section__list">
+        <li
+          v-for="episode in visibleEpisodes"
+          :key="episode.id"
+          class="episode"
+        >
+          <div class="episode__header">
+            <span class="episode__code">{{ episode.code }}</span>
+            <h3 class="episode__name">
+              {{ episode.name }}
+            </h3>
+            <span
+              v-if="episode.rating !== null"
+              class="episode__rating"
+              :title="`Рейтинг ${episode.rating}`"
+            >
+              ★ {{ episode.rating }}
+            </span>
+          </div>
+          <p class="episode__meta">
+            {{ formatAirDate(episode.airDate) }}
+            <template v-if="episode.runtime">
+              · {{ episode.runtime }} хв
+            </template>
+          </p>
+          <p
+            v-if="episode.summary"
+            class="episode__summary"
+          >
+            {{ episode.summary }}
+          </p>
+        </li>
+      </ol>
+    </SectionState>
+  </section>
+</template>
+
+<style scoped>
+.episodes-section {
+  margin-top: 2rem;
+}
+
+.episodes-section__title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+
+.episodes-section__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.episodes-section__select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #c8d0de;
+  border-radius: 0.5rem;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+.episodes-section__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.episode {
+  padding: 0.75rem 1rem;
+  border: 1px solid #e1e6ef;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.episode__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.episode__code {
+  color: #2563eb;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.episode__name {
+  flex: 1 1 10rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.episode__rating {
+  color: #b54708;
+  font-size: 0.875rem;
+}
+
+.episode__meta {
+  margin: 0.25rem 0 0;
+  color: #5b6477;
+  font-size: 0.875rem;
+}
+
+.episode__summary {
+  display: -webkit-box;
+  margin: 0.5rem 0 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+</style>
