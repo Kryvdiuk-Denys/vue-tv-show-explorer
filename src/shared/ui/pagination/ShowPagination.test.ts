@@ -6,10 +6,17 @@ import ShowPagination from './ShowPagination.vue';
 describe('ShowPagination', () => {
   it('disables previous on the first page and emits next page', async () => {
     const wrapper = mount(ShowPagination, {
-      props: { page: 1, hasNextPage: true },
+      props: {
+        page: 1,
+        totalPages: 2,
+        hasNextPage: true,
+        label: 'Сторінки епізодів',
+      },
     });
     const buttons = wrapper.findAll('button');
 
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Сторінки епізодів');
+    expect(wrapper.get('.pagination span').text()).toMatch(/Сторінка 1\s+з 2/);
     expect(buttons[0].attributes('disabled')).toBeDefined();
     expect(buttons[1].attributes('disabled')).toBeUndefined();
 

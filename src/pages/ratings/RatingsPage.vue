@@ -1,20 +1,24 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { RatingCard, useRatingStore } from '@/entities/rating';
 import { RateShowModal } from '@/features/rate-show';
+import { paginateItems } from '@/shared/lib';
 import { useAsyncAction } from '@/shared/lib/use-async-action';
+import { ShowPagination } from '@/shared/ui';
 import { SectionState, type SectionStatus } from '@/shared/ui/section-state';
 
 import { useShowPreviews } from './model/useShowPreviews';
 
 type SortKey = 'recent' | 'highest' | 'lowest';
+const RATINGS_PER_PAGE = 10;
 
 const store = useRatingStore();
 const { previewFor } = useShowPreviews(() => store.ratings.map((rating) => rating.showId));
 
 const sortKey = ref<SortKey>('recent');
+const page = ref(1);
 const removingShowId = ref<number | null>(null);
 const notice = ref<string | null>(null);
 const editingShowId = ref<number | null>(null);
@@ -37,6 +41,9 @@ const sortedRatings = computed(() => {
       return items.sort(byRecent);
   }
 });
+const ratingsPagination = computed(() =>
+  paginateItems(sortedRatings.value, page.value, RATINGS_PER_PAGE),
+);
 
 const status = computed<SectionStatus>(() => {
   if (loadRequest.isPending.value) {
@@ -77,6 +84,21 @@ function openEdit(showId: number): void {
 onMounted(() => {
   void loadRequest.run();
 });
+
+watch(sortKey, () => {
+  page.value = 1;
+});
+
+watch(
+  () => ratingsPagination.value.page,
+  (normalizedPage) => {
+    page.value = normalizedPage;
+  },
+);
+
+function changePage(nextPage: number): void {
+  page.value = nextPage;
+}
 </script>
 
 <template>
@@ -145,7 +167,7 @@ onMounted(() => {
     >
       <ul class="ratings-page__list">
         <li
-          v-for="rating in sortedRatings"
+          v-for="rating in ratingsPagination.items"
           :key="rating.showId"
         >
           <RatingCard
@@ -172,6 +194,14 @@ onMounted(() => {
           </RatingCard>
         </li>
       </ul>
+      <ShowPagination
+        v-if="ratingsPagination.totalPages > 1"
+        :page="ratingsPagination.page"
+        :total-pages="ratingsPagination.totalPages"
+        :has-next-page="ratingsPagination.hasNextPage"
+        label="Сторінки оцінок"
+        @page-change="changePage"
+      />
     </SectionState>
 
     <RateShowModal

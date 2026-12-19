@@ -4,8 +4,11 @@ import Button from 'primevue/button';
 import { RouterLink } from 'vue-router';
 
 import { SearchBar, useDebouncedSearch } from '@/features/search-shows';
+import { WatchlistEntryModal, WatchlistToggle } from '@/features/toggle-watchlist';
 import { getAllShows, searchShows, ShowCard, type Show } from '@/entities/show';
-import { useQuerySync, useTheme, useToast } from '@/shared/lib';
+import { useWatchlist } from '@/entities/watchlist';
+import type { WatchlistEntryInput } from '@/entities/watchlist';
+import { useQuerySync, useTheme } from '@/shared/lib';
 import { ShowPagination } from '@/shared/ui';
 
 const SHOWS_PER_PAGE = 24;
@@ -13,7 +16,7 @@ const SHOWS_PER_PAGE = 24;
 const { query, setQuery } = useQuerySync();
 const { searchTerm } = useDebouncedSearch();
 const { isDark } = useTheme();
-const toast = useToast();
+const watchlist = useWatchlist();
 
 const catalogShows = ref<Show[]>([]);
 const searchResults = ref<Show[]>([]);
@@ -22,7 +25,26 @@ const isLoading = ref(false);
 const errorMessage = ref('');
 const retryKey = ref(0);
 const featuredIndex = ref(0);
+const selectedShow = ref<Show | null>(null);
+const isWatchlistModalOpen = ref(false);
+const watchlistActionError = ref('');
 let activeController: AbortController | undefined;
+
+const watchlistedShowIds = computed(
+  () => new Set(watchlist.entries.map((entry) => entry.show.id)),
+);
+const selectedWatchlistEntry = computed(() =>
+  selectedShow.value
+    ? watchlist.entries.find((entry) => entry.show.id === selectedShow.value?.id)
+    : undefined,
+);
+const isWatchlistSaving = computed(
+  () =>
+    selectedShow.value !== null &&
+    watchlist.pendingMutation?.showId === selectedShow.value.id &&
+    (watchlist.pendingMutation.action === 'add' ||
+      watchlist.pendingMutation.action === 'update'),
+);
 
 const moodOptions = [
   { genre: 'Comedy', label: 'Посміятись' },
@@ -183,6 +205,11 @@ function moveFeatured(direction: -1 | 1) {
   featuredIndex.value = (featuredIndex.value + direction + count) % count;
 }
 
+function selectFeaturedShow(showId: number) {
+  const index = recommendedShows.value.findIndex((show) => show.id === showId);
+  if (index >= 0) featuredIndex.value = index;
+}
+
 function updateSort(value: string) {
   const [sort, order] = value.split('-');
   void setQuery({ sort, order, page: 1 });
@@ -213,8 +240,64 @@ function changePage(nextPage: number) {
   void setQuery({ page: nextPage });
 }
 
-function notifyBookmark() {
-  toast.info('Список серіалів з’явиться в окремому вікні в майбутньому.');
+function openWatchlistForm(showId: number) {
+  selectedShow.value = shows.value.find((show) => show.id === showId) ?? null;
+  if (!selectedShow.value) return;
+  watchlistActionError.value = '';
+  isWatchlistModalOpen.value = true;
+}
+
+async function toggleWatchlistFromCard(showId: number): Promise<void> {
+  if (watchlist.isMutating) return;
+
+  const isSaved = watchlist.entries.some((entry) => entry.show.id === showId);
+  if (!isSaved) {
+    openWatchlistForm(showId);
+    return;
+  }
+
+  try {
+    await watchlist.remove(showId);
+  } catch {
+    // The Watchlist store displays an error toast for failed mutations.
+  }
+}
+
+function closeWatchlistForm() {
+  if (watchlist.isMutating) return;
+  isWatchlistModalOpen.value = false;
+  selectedShow.value = null;
+  watchlistActionError.value = '';
+}
+
+async function saveWatchlistEntry(input: WatchlistEntryInput) {
+  const show = selectedShow.value;
+  if (!show) return;
+
+  watchlistActionError.value = '';
+
+  try {
+    if (selectedWatchlistEntry.value) {
+      await watchlist.update(show.id, input);
+    } else {
+      await watchlist.add(
+        {
+          id: show.id,
+          name: show.name,
+          image: show.image,
+          genres: show.genres,
+          rating: show.rating,
+          premiered: show.premiered,
+        },
+        input,
+      );
+    }
+    isWatchlistModalOpen.value = false;
+    selectedShow.value = null;
+  } catch (cause) {
+    watchlistActionError.value =
+      cause instanceof Error ? cause.message : 'Не вдалося зберегти серіал у списку.';
+  }
 }
 
 function retry() {
@@ -259,13 +342,15 @@ function retry() {
           role="group"
           aria-label="Обрати серіал"
         >
-          <RouterLink
+          <button
             v-for="show in featuredSidebarShows"
             :key="show.id"
             class="catalog__showcase-pick"
             :class="{ 'catalog__showcase-pick--active': featuredShow?.id === show.id }"
-            :to="{ name: 'show-details', params: { id: show.id } }"
-            :aria-label="`Відкрити серіал ${show.name}`"
+            type="button"
+            :aria-pressed="featuredShow?.id === show.id"
+            :aria-label="`Показати серіал ${show.name} у каруселі`"
+            @click="selectFeaturedShow(show.id)"
           >
             <img
               v-if="show.image"
@@ -292,13 +377,12 @@ function retry() {
               class="catalog__showcase-pick-arrow"
               aria-hidden="true"
             >↗</span>
-          </RouterLink>
+          </button>
         </div>
         <p class="catalog__showcase-sidebar-note">
           Відкрий серіал, щоб переглянути подробиці
         </p>
       </aside>
-
       <article
         v-if="featuredShow"
         class="catalog__feature"
@@ -353,13 +437,19 @@ function retry() {
             {{ featuredShow.genres.slice(0, 3).join(' · ') || 'Серіал для перегляду сьогодні' }}
             <span v-if="featuredShow.status"> · {{ featuredShow.status }}</span>
           </p>
-          <RouterLink
-            class="catalog__feature-link"
-            :to="{ name: 'show-details', params: { id: featuredShow.id } }"
-          >
-            До серіалу
-            <span aria-hidden="true">→</span>
-          </RouterLink>
+          <div class="catalog__feature-actions">
+            <RouterLink
+              class="catalog__feature-link"
+              :to="{ name: 'show-details', params: { id: featuredShow.id } }"
+            >
+              До серіалу
+              <span aria-hidden="true">→</span>
+            </RouterLink>
+            <WatchlistToggle
+              :show="featuredShow"
+              variant="feature"
+            />
+          </div>
         </div>
 
         <div
@@ -623,7 +713,9 @@ function retry() {
           v-for="show in visibleShows"
           :key="show.id"
           :show="show"
-          @bookmark="notifyBookmark"
+          :is-watchlisted="watchlistedShowIds.has(show.id)"
+          :watchlist-disabled="watchlist.isMutating"
+          @bookmark="toggleWatchlistFromCard"
         />
       </div>
     </template>
@@ -634,6 +726,19 @@ function retry() {
       :has-next-page="hasNextPage"
       :disabled="isLoading"
       @page-change="changePage"
+    />
+
+    <WatchlistEntryModal
+      v-model="isWatchlistModalOpen"
+      :show="selectedShow"
+      :saved="Boolean(selectedWatchlistEntry)"
+      :initial-status="selectedWatchlistEntry?.status ?? 'want-to-watch'"
+      :initial-watched-at="selectedWatchlistEntry?.watchedAt ?? null"
+      :pending="isWatchlistSaving"
+      :disabled="watchlist.isMutating"
+      :error="watchlistActionError"
+      @save="saveWatchlistEntry"
+      @cancel="closeWatchlistForm"
     />
   </section>
 </template>
@@ -871,12 +976,11 @@ function retry() {
   background:
     linear-gradient(
       90deg,
-      rgb(255 255 255 / 96%) 0%,
-      rgb(255 255 255 / 75%) 38%,
-      rgb(255 255 255 / 50%) 68%,
-      rgb(255 255 255 / 5%) 100%
+      rgb(10 15 20 / 88%) 0%,
+      rgb(10 15 20 / 64%) 38%,
+      rgb(10 15 20 / 8%) 100%
     ),
-    linear-gradient(0deg, rgb(255 255 255 / 62%) 0%, transparent 58%);
+    linear-gradient(0deg, rgb(10 15 20 / 82%) 0%, transparent 58%);
 }
 
 .catalog__feature-content {
@@ -888,7 +992,7 @@ function retry() {
 
 .catalog__feature-kicker {
   margin: 0 0 0.85rem;
-  color: var(--showcase-accent);
+  color: #ff987f;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -927,6 +1031,7 @@ function retry() {
 
 .catalog__feature-content h2 {
   margin: 0;
+  color: #fff;
   font-family: var(--font-display);
   font-size: clamp(2.4rem, 5vw, 4.7rem);
   font-weight: 850;
@@ -938,9 +1043,16 @@ function retry() {
 .catalog__feature-copy {
   max-width: 34rem;
   margin: 0.9rem 0 1.35rem;
-  color: #56616b;
+  color: rgb(255 255 255 / 82%);
   font-size: 0.95rem;
   line-height: 1.5;
+}
+
+.catalog__feature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .catalog__feature-link {
@@ -986,7 +1098,7 @@ function retry() {
 .catalog__feature-position {
   min-width: 3.5rem;
   margin-right: 0.25rem;
-  color: var(--color-text);
+  color: #fff;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -1099,17 +1211,6 @@ function retry() {
 
 .catalog__showcase--dark .catalog__feature-placeholder {
   color: rgb(255 255 255 / 22%);
-}
-
-.catalog__showcase--dark .catalog__feature-shade {
-  background:
-    linear-gradient(
-      90deg,
-      rgb(10 15 20 / 88%) 0%,
-      rgb(10 15 20 / 64%) 38%,
-      rgb(10 15 20 / 8%) 100%
-    ),
-    linear-gradient(0deg, rgb(10 15 20 / 82%) 0%, transparent 58%);
 }
 
 .catalog__showcase--dark .catalog__feature-kicker {

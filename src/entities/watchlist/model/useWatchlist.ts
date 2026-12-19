@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 
+import { useToast } from "@/shared/lib/useToast";
 import { watchlistRepository } from "../api/watchlistRepository";
 import type {
   WatchlistEntry,
@@ -26,6 +27,7 @@ export function defineWatchlistStore(
   repository: WatchlistRepository = watchlistRepository,
 ) {
   return defineStore("watchlist", () => {
+    const toast = useToast();
     const entries = ref<WatchlistEntry[]>([]);
     const isLoaded = ref(false);
     const error = ref("");
@@ -76,24 +78,44 @@ export function defineWatchlistStore(
       }
     }
 
+    async function withMutationToast(
+      successMessage: string,
+      failureAction: string,
+      mutation: () => Promise<void>,
+    ): Promise<void> {
+      try {
+        await mutation();
+        toast.success(successMessage);
+      } catch (cause) {
+        toast.error(`Не вдалося ${failureAction}: ${errorMessage(cause)}`);
+        throw cause;
+      }
+    }
+
     async function add(
       show: WatchlistShow,
       input: WatchlistEntryInput,
     ): Promise<void> {
-      if (entries.value.some((entry) => entry.show.id === show.id)) {
-        throw new Error("Цей серіал уже є у watchlist.");
-      }
+      await withMutationToast(
+        `Серіал «${show.name}» додано до Watchlist.`,
+        "додати серіал до Watchlist",
+        async () => {
+          if (entries.value.some((entry) => entry.show.id === show.id)) {
+            throw new Error("Цей серіал уже є у watchlist.");
+          }
 
-      await persist(
-        [
-          ...entries.value,
-          {
-            show: { ...show },
-            status: input.status,
-            watchedAt: input.watchedAt,
-          },
-        ],
-        { showId: show.id, action: "add" },
+          await persist(
+            [
+              ...entries.value,
+              {
+                show: { ...show },
+                status: input.status,
+                watchedAt: input.watchedAt,
+              },
+            ],
+            { showId: show.id, action: "add" },
+          );
+        },
       );
     }
 
@@ -101,32 +123,50 @@ export function defineWatchlistStore(
       showId: number,
       input: WatchlistEntryInput,
     ): Promise<void> {
-      const exists = entries.value.some((entry) => entry.show.id === showId);
+      const existingEntry = entries.value.find(
+        (entry) => entry.show.id === showId,
+      );
 
-      if (!exists) {
-        throw new Error("Серіал не знайдений у watchlist.");
-      }
+      await withMutationToast(
+        `Запис для серіалу «${existingEntry?.show.name ?? showId}» оновлено.`,
+        "змінити запис у Watchlist",
+        async () => {
+          if (!existingEntry) {
+            throw new Error("Серіал не знайдений у watchlist.");
+          }
 
-      await persist(
-        entries.value.map((entry) =>
-          entry.show.id === showId
-            ? { ...entry, status: input.status, watchedAt: input.watchedAt }
-            : entry,
-        ),
-        { showId, action: "update" },
+          await persist(
+            entries.value.map((entry) =>
+              entry.show.id === showId
+                ? { ...entry, status: input.status, watchedAt: input.watchedAt }
+                : entry,
+            ),
+            { showId, action: "update" },
+          );
+        },
       );
     }
 
     async function remove(showId: number): Promise<void> {
-      const nextEntries = entries.value.filter(
-        (entry) => entry.show.id !== showId,
+      const existingEntry = entries.value.find(
+        (entry) => entry.show.id === showId,
       );
 
-      if (nextEntries.length === entries.value.length) {
-        throw new Error("Серіал не знайдений у watchlist.");
-      }
+      await withMutationToast(
+        `Серіал «${existingEntry?.show.name ?? showId}» видалено з Watchlist.`,
+        "видалити серіал із Watchlist",
+        async () => {
+          const nextEntries = entries.value.filter(
+            (entry) => entry.show.id !== showId,
+          );
 
-      await persist(nextEntries, { showId, action: "remove" });
+          if (nextEntries.length === entries.value.length) {
+            throw new Error("Серіал не знайдений у watchlist.");
+          }
+
+          await persist(nextEntries, { showId, action: "remove" });
+        },
+      );
     }
 
     load();

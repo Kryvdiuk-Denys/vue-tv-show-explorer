@@ -16,6 +16,9 @@ export interface WatchlistShow {
   id: number;
   name: string;
   image: string | null;
+  genres: string[];
+  rating: number | null;
+  premiered: string | null;
 }
 
 export interface WatchlistEntry {
@@ -28,6 +31,9 @@ export interface WatchlistEntryDto {
   id: number;
   name: string;
   image: string | null;
+  genres: string[];
+  rating: number | null;
+  premiered: string | null;
   status: WatchlistStatus;
   watchedAt: string | null;
 }

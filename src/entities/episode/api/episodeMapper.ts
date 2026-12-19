@@ -11,7 +11,7 @@ export function mapEpisode(dto: EpisodeDto): Episode {
     name: dto.name,
     season: dto.season,
     number: dto.number,
-    code: formatEpisodeCode(dto.season, dto.number),
+    code: formatEpisodeCode(dto.number),
     airDate: dto.airdate || null,
     runtime: dto.runtime,
     rating: dto.rating?.average ?? null,
