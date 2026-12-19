@@ -86,14 +86,27 @@ watch(
 }
 
 .cast-section__title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
   margin: 0 0 1rem;
-  font-size: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  letter-spacing: -0.025em;
+}
+
+.cast-section__title::before {
+  width: 0.25rem;
+  height: 1.4em;
+  border-radius: 999px;
+  background: var(--color-primary);
+  content: '';
 }
 
 .cast-section__list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.85rem;
   margin: 0;
   padding: 0;
   list-style: none;
