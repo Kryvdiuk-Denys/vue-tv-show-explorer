@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import InputText from 'primevue/inputtext';
+
 defineProps<{
   modelValue: string;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   'update:modelValue': [value: string];
 }>();
 </script>
@@ -11,13 +13,13 @@ defineEmits<{
 <template>
   <label class="search-bar">
     <span class="search-bar__label">Пошук серіалів</span>
-    <input
-      :value="modelValue"
+    <InputText
+      :model-value="modelValue"
       type="search"
       placeholder="Наприклад, Friends"
       autocomplete="off"
-      @input="$emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-    >
+      @update:model-value="emit('update:modelValue', $event ?? '')"
+    />
   </label>
 </template>
 
@@ -27,6 +29,9 @@ defineEmits<{
   gap: 0.4rem;
   width: min(100%, 28rem);
   color: var(--color-text);
+  --p-inputtext-background: var(--color-surface);
+  --p-inputtext-color: var(--color-text);
+  --p-inputtext-border-color: var(--color-border);
 }
 
 .search-bar__label {
@@ -34,18 +39,7 @@ defineEmits<{
   font-weight: 600;
 }
 
-input {
-  min-height: 2.75rem;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.45rem;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-input:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+.search-bar :deep(.p-inputtext) {
+  width: 100%;
 }
 </style>
