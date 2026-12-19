@@ -2,7 +2,7 @@
 
 Вебзастосунок для пошуку серіалів, перегляду їхніх деталей, акторського складу й епізодів на Vue 3 + TypeScript (лабораторна робота №7 з курсу «Клієнтські вебсистеми»). Дані про серіали беруться з публічного TVmaze API; watchlist, особисті оцінки та тема зберігаються в `localStorage`.
 
-- **Демо:** додамо посилання після деплою
+- **Демо:** [TV Show Explorer на GitHub Pages](https://kryvdiuk-denys.github.io/vue-tv-show-explorer/)
 - **Репозиторій:** [Kryvdiuk-Denys/vue-tv-show-explorer](https://github.com/Kryvdiuk-Denys/vue-tv-show-explorer)
 
 ## Команда
@@ -90,4 +90,4 @@ Composables інкапсулюють debounce/query sync, async-стани й re
 
 У `.github/workflows/ci.yml` на PR і push у `main` запускаються `npm ci`, ESLint, `vue-tsc --noEmit` і `npm run build`. Локально перед комітом перевірки підхоплює Husky.
 
-Для продакшн-хостингу з `createWebHistory` потрібен SPA fallback на `index.html` (а для GitHub Pages — коректний `base` у конфігурації Vite).
+Для GitHub Pages налаштовано `base` `/vue-tv-show-explorer/` у Vite та workflow деплою з `dist/`. Застосунок використовує `createWebHistory`; прямі вкладені маршрути можуть вимагати SPA fallback або переходу на `createWebHashHistory`.

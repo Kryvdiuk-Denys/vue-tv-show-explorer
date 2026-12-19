@@ -7,6 +7,7 @@ import { useTheme } from '@/shared/lib';
 const route = useRoute();
 const { isDark, toggleTheme } = useTheme();
 const isMenuOpen = ref(false);
+const logoSrc = `${import.meta.env.BASE_URL}tv-explorer-logo.png`;
 
 const navigation = [
   { name: 'shows', label: 'Серіали' },
@@ -39,7 +40,7 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
       >
         <img
           class="app-header__logo"
-          src="/tv-explorer-logo.png"
+          :src="logoSrc"
           alt=""
           aria-hidden="true"
         >
