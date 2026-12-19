@@ -8,7 +8,7 @@ export function mapShowDto(dto: ShowDto): Show {
     summary: dto.summary ?? null,
     genres: dto.genres ?? [],
     rating: dto.rating?.average ?? null,
-    image: dto.image?.original ?? null,
+    image: dto.image?.medium ?? null,
     premiered: dto.premiered ?? null,
     status: dto.status ?? null,
   };

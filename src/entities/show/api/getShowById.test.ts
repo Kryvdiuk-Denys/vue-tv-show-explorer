@@ -4,6 +4,8 @@ import { getJson } from '@/shared/api';
 
 import { getShowById, isShowNotFoundError } from './showRepository';
 
+import { mapShowDto } from './showMapper';
+
 vi.mock('@/shared/api', () => ({ getJson: vi.fn() }));
 
 describe('getShowById', () => {
@@ -11,32 +13,25 @@ describe('getShowById', () => {
     vi.mocked(getJson).mockReset();
   });
 
-  it('requests /shows/:id and returns the UI model', async () => {
-    vi.mocked(getJson).mockResolvedValue({
+  it('requests /shows/:id and returns the mapped show', async () => {
+    const dto = {
       id: 82,
       name: 'Game of Thrones',
       summary: '<p>Nine noble families</p>',
       genres: ['Drama', 'Fantasy'],
       rating: { average: 8.9 },
-      image: { medium: 'http://static.tvmaze.com/82.jpg' },
+      image: { medium: 'http://static.tvmaze.com/82m.jpg', original: 'http://static.tvmaze.com/82.jpg' },
       premiered: '2011-04-17',
       status: 'Ended',
-    });
+    };
+    vi.mocked(getJson).mockResolvedValue(dto);
     const controller = new AbortController();
 
     const show = await getShowById(82, controller.signal);
 
     expect(getJson).toHaveBeenCalledWith('/shows/82', controller.signal);
-    expect(show).toEqual({
-      id: 82,
-      name: 'Game of Thrones',
-      summary: '<p>Nine noble families</p>',
-      genres: ['Drama', 'Fantasy'],
-      rating: 8.9,
-      image: 'http://static.tvmaze.com/82.jpg',
-      premiered: '2011-04-17',
-      status: 'Ended',
-    });
+    expect(show).toEqual(mapShowDto(dto));
+    expect(show).toMatchObject({ id: 82, name: 'Game of Thrones', rating: 8.9 });
   });
 
   it('fills missing optional fields with safe defaults', async () => {

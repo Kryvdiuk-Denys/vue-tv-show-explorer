@@ -2,14 +2,20 @@ import { onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
 
 import { getShowById } from '@/entities/show';
 import type { Show } from '@/entities/show';
+import { toHttpsUrl } from '@/shared/lib/https-url';
 
-type ShowFetcher = (id: number, signal?: AbortSignal) => Promise<Pick<Show, 'name'>>;
+type ShowFetcher = (id: number, signal?: AbortSignal) => Promise<Pick<Show, 'name' | 'image'>>;
 
-export function useShowTitles(
+export interface ShowPreview {
+  title: string;
+  poster: string | null;
+}
+
+export function useShowPreviews(
   showIds: MaybeRefOrGetter<readonly number[]>,
   fetchShow: ShowFetcher = getShowById,
 ) {
-  const titles = ref<Record<number, string>>({});
+  const loaded = ref<Record<number, ShowPreview>>({});
   const requested = new Set<number>();
   const controller = new AbortController();
 
@@ -18,7 +24,10 @@ export function useShowTitles(
 
     fetchShow(id, controller.signal)
       .then((show) => {
-        titles.value = { ...titles.value, [id]: show.name };
+        loaded.value = {
+          ...loaded.value,
+          [id]: { title: show.name, poster: toHttpsUrl(show.image) },
+        };
       })
       .catch(() => {
         requested.delete(id);
@@ -39,9 +48,9 @@ export function useShowTitles(
 
   onScopeDispose(() => controller.abort());
 
-  function titleFor(id: number): string {
-    return titles.value[id] ?? `Серіал №${id}`;
+  function previewFor(id: number): ShowPreview {
+    return loaded.value[id] ?? { title: `Серіал №${id}`, poster: null };
   }
 
-  return { titleFor };
+  return { previewFor };
 }
