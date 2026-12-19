@@ -32,7 +32,7 @@ describe('episodeRepository', () => {
 
     expect(getJson).toHaveBeenCalledWith('/shows/3/episodes', controller.signal);
     expect(episodes).toHaveLength(1);
-    expect(episodes[0]).toMatchObject({ name: 'Pilot', code: 'S01E01' });
+    expect(episodes[0]).toMatchObject({ name: 'Pilot', code: 'Серія 1' });
   });
 
   it('propagates request errors', async () => {

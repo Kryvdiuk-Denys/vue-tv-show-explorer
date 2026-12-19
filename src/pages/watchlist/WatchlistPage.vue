@@ -1,14 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { RouterLink } from 'vue-router';
 
-import { useWatchlist, WATCHLIST_STATUS_LABELS } from '@/entities/watchlist';
-import type { WatchlistEntryInput } from '@/entities/watchlist';
+import { computed, ref, watch } from "vue";
+import { RouterLink } from "vue-router";
+
+import { useWatchlist, WATCHLIST_STATUS_LABELS } from "@/entities/watchlist";
+import type { WatchlistEntryInput } from "@/entities/watchlist";
+import { paginateItems } from "@/shared/lib";
 import { WatchlistEntryModal } from '@/features/toggle-watchlist';
+import { ShowPagination } from "@/shared/ui";
 
+const WATCHLIST_PAGE_SIZE = 10;
 const watchlist = useWatchlist();
+
 const editingShowId = ref<number | null>(null);
+ const page = ref(1);
+  
 const itemErrors = ref<Record<number, string>>({});
+const watchlistPagination = computed(() =>
+  paginateItems(watchlist.entries, page.value, WATCHLIST_PAGE_SIZE),
+);
 
 const selectedEntry = computed(
   () => watchlist.entries.find((entry) => entry.show.id === editingShowId.value) ?? null,
@@ -74,6 +84,17 @@ function formatDate(value: string): string {
     year: 'numeric',
   });
 }
+  
+watch(
+  () => watchlistPagination.value.page,
+  (normalizedPage) => {
+    page.value = normalizedPage;
+  },
+);
+  
+function changePage(nextPage: number): void {
+  page.value = nextPage;
+}
 </script>
 
 <template>
@@ -135,7 +156,7 @@ function formatDate(value: string): string {
       aria-label="Збережені серіали"
     >
       <li
-        v-for="entry in watchlist.entries"
+        v-for="entry in watchlistPagination.items"
         :key="entry.show.id"
         class="watchlist__grid-item"
       >
@@ -264,7 +285,6 @@ function formatDate(value: string): string {
         </article>
       </li>
     </TransitionGroup>
-
     <WatchlistEntryModal
       v-model="isEditModalOpen"
       :show="selectedShow"
@@ -276,6 +296,14 @@ function formatDate(value: string): string {
       :error="selectedEntry ? itemErrors[selectedEntry.show.id] : ''"
       @save="updateEntry"
       @cancel="closeEdit"
+    />
+    <ShowPagination
+      v-if="watchlistPagination.totalPages > 1"
+      :page="watchlistPagination.page"
+      :total-pages="watchlistPagination.totalPages"
+      :has-next-page="watchlistPagination.hasNextPage"
+      label="Сторінки watchlist"
+      @page-change="changePage"
     />
   </section>
 </template>
