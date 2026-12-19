@@ -174,7 +174,7 @@ onMounted(() => {
 
 <style scoped>
 .ratings-page__summary {
-  color: #5b6477;
+  color: var(--color-muted);
 }
 
 .ratings-page__toolbar {
@@ -187,11 +187,16 @@ onMounted(() => {
 
 .ratings-page__select {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #c8d0de;
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  color: inherit;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-surface);
   font: inherit;
+}
+
+.ratings-page__select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .ratings-page__list {
@@ -211,9 +216,10 @@ onMounted(() => {
 
 .ratings-page__error {
   padding: 0.75rem 1rem;
+  border: 1px solid var(--color-danger);
   border-radius: 0.5rem;
-  color: #912018;
-  background: #fef3f2;
+  color: var(--color-danger);
+  background: var(--color-danger-surface);
 }
 
 .ratings-page__error p {
@@ -222,6 +228,13 @@ onMounted(() => {
 
 .ratings-page__edit,
 .ratings-page__catalog {
-  color: #2563eb;
+  color: var(--color-primary);
+}
+
+.ratings-page__edit:focus-visible,
+.ratings-page__catalog:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
 }
 </style>

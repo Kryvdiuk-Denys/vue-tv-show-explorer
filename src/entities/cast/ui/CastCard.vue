@@ -55,23 +55,24 @@ const roleLabel = computed(() => {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  border: 1px solid #e1e6ef;
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .cast-card__photo {
   width: 100%;
   aspect-ratio: 210 / 295;
   object-fit: cover;
-  background: #e8edf5;
+  background: var(--color-surface-muted);
 }
 
 .cast-card__photo--empty {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #5b6477;
+  color: var(--color-muted);
   font-size: 2.5rem;
   font-weight: 700;
 }
@@ -87,7 +88,7 @@ const roleLabel = computed(() => {
 
 .cast-card__role {
   margin: 0;
-  color: #5b6477;
+  color: var(--color-muted);
   font-size: 0.875rem;
 }
 </style>

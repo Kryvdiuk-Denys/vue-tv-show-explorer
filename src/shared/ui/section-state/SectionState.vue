@@ -78,17 +78,17 @@ defineSlots<{
   gap: 0.5rem;
   margin: 0;
   padding: 1rem;
-  border: 1px dashed #c8d0de;
+  border: 1px dashed var(--color-border);
   border-radius: 0.75rem;
-  color: #5b6477;
+  color: var(--color-muted);
 }
 
 .section-state--error {
   flex-direction: column;
   align-items: flex-start;
-  border-color: #f0b4ae;
-  color: #912018;
-  background: #fef3f2;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background: var(--color-danger-surface);
 }
 
 .section-state__message,
@@ -103,28 +103,28 @@ defineSlots<{
 
 .section-state__retry {
   padding: 0.5rem 1rem;
-  border: 1px solid #912018;
+  border: 1px solid var(--color-danger);
   border-radius: 0.5rem;
-  color: #912018;
-  background: #fff;
+  color: var(--color-danger);
+  background: var(--color-surface);
   font: inherit;
   cursor: pointer;
 }
 
 .section-state__retry:hover {
-  background: #fee4e2;
+  background: var(--color-danger-surface);
 }
 
 .section-state__retry:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 .section-state__spinner {
   width: 1rem;
   height: 1rem;
-  border: 2px solid #c8d0de;
-  border-top-color: #2563eb;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: section-state-spin 0.8s linear infinite;
 }

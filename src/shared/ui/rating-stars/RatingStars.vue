@@ -92,6 +92,7 @@ const readonlyLabel = computed(() => `${props.label}: ${props.modelValue} з ${p
   flex-wrap: wrap;
   align-items: center;
   gap: 0.125rem;
+  color: var(--color-text);
 }
 
 .rating-stars__item {
@@ -109,23 +110,24 @@ const readonlyLabel = computed(() => `${props.label}: ${props.modelValue} з ${p
 }
 
 .rating-stars__star {
-  color: #c8d0de;
+  color: var(--color-border);
   font-size: 1.5rem;
   line-height: 1;
 }
 
 .rating-stars__star--active {
-  color: #f79009;
+  color: var(--color-primary);
 }
 
 .rating-stars__input:focus-visible + .rating-stars__star {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
 
 .rating-stars__item:hover .rating-stars__star {
-  color: #fdb022;
+  color: var(--color-primary);
+  opacity: 0.85;
 }
 
 .rating-stars__sr {
@@ -139,9 +141,18 @@ const readonlyLabel = computed(() => `${props.label}: ${props.modelValue} з ${p
 
 .rating-stars__value {
   margin-left: 0.5rem;
-  color: #5b6477;
+  color: var(--color-muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+}
+
+.rating-stars--readonly .rating-stars__item,
+.rating-stars--readonly .rating-stars__input {
+  cursor: default;
+}
+
+.rating-stars--readonly .rating-stars__item:hover .rating-stars__star {
+  opacity: 1;
 }
 
 .rating-stars--readonly .rating-stars__star {

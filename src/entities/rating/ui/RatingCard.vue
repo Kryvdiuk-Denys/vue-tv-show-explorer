@@ -103,9 +103,10 @@ function confirmRemove(): void {
   display: grid;
   gap: 0.5rem;
   padding: 1rem;
-  border: 1px solid #e1e6ef;
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .rating-card__header {
@@ -129,7 +130,7 @@ function confirmRemove(): void {
 
 .rating-card__date {
   margin: 0;
-  color: #5b6477;
+  color: var(--color-muted);
   font-size: 0.875rem;
 }
 
@@ -142,19 +143,28 @@ function confirmRemove(): void {
 
 .rating-card__button {
   padding: 0.375rem 0.875rem;
-  border: 1px solid #c8d0de;
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  color: inherit;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-surface);
   font: inherit;
   font-size: 0.875rem;
   cursor: pointer;
 }
 
+.rating-card__button:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
 .rating-card__button--danger {
-  border-color: #b42318;
+  border-color: var(--color-danger);
   color: #fff;
-  background: #b42318;
+  background: var(--color-danger);
+}
+
+.rating-card__button--danger:hover:not(:disabled) {
+  background: var(--color-danger-surface);
+  color: var(--color-danger);
 }
 
 .rating-card__button:disabled {
@@ -163,7 +173,7 @@ function confirmRemove(): void {
 }
 
 .rating-card__button:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 </style>

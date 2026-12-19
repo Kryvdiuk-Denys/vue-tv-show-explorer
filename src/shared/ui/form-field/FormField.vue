@@ -71,6 +71,7 @@ const describedby = computed(() => {
 .form-field {
   display: grid;
   gap: 0.375rem;
+  color: var(--color-text);
 }
 
 .form-field__label {
@@ -79,7 +80,7 @@ const describedby = computed(() => {
 
 .form-field__required {
   margin-left: 0.125rem;
-  color: #b42318;
+  color: var(--color-danger);
 }
 
 .form-field__hint,
@@ -89,10 +90,10 @@ const describedby = computed(() => {
 }
 
 .form-field__hint {
-  color: #5b6477;
+  color: var(--color-muted);
 }
 
 .form-field__error {
-  color: #b42318;
+  color: var(--color-danger);
 }
 </style>

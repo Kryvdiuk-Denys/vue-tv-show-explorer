@@ -130,6 +130,7 @@ function submit() {
 .watchlist-form {
   display: grid;
   gap: 0.75rem;
+  color: var(--color-text);
 }
 
 .watchlist-form__field {
@@ -143,19 +144,20 @@ function submit() {
 .watchlist-form select {
   min-height: 2.5rem;
   padding: 0.45rem 0.6rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 0.4rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
 }
 
 .watchlist-form input[aria-invalid="true"],
 .watchlist-form select[aria-invalid="true"] {
-  border-color: #b91c1c;
+  border-color: var(--color-danger);
 }
 
 .watchlist-form__error {
-  color: #b91c1c;
+  color: var(--color-danger);
   font-size: 0.85rem;
   font-weight: 400;
 }
@@ -170,13 +172,31 @@ function submit() {
   padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: 0.4rem;
-  background: #1d4ed8;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   cursor: pointer;
   font: inherit;
 }
 
+.watchlist-form__actions button:hover {
+  opacity: 0.92;
+}
+
 .watchlist-form__actions .watchlist-form__cancel {
-  background: #64748b;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.watchlist-form__actions .watchlist-form__cancel:hover {
+  background: var(--color-surface);
+  opacity: 1;
+}
+
+.watchlist-form input:focus-visible,
+.watchlist-form select:focus-visible,
+.watchlist-form__actions button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 </style>

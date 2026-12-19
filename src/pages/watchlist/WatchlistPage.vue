@@ -149,6 +149,7 @@ function removeEntry(showId: number) {
 .watchlist {
   display: grid;
   gap: 1.25rem;
+  color: var(--color-text);
 }
 
 .watchlist__header {
@@ -166,19 +167,25 @@ function removeEntry(showId: number) {
 
 .watchlist__header p {
   margin-top: 0.4rem;
-  color: #475569;
+  color: var(--color-muted);
 }
 
 .watchlist__empty,
 .watchlist__error {
   padding: 1rem;
   border-radius: 0.5rem;
-  background: #fff;
+}
+
+.watchlist__empty {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .watchlist__error {
-  color: #991b1b;
-  background: #fef2f2;
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+  background: var(--color-danger-surface);
 }
 
 .watchlist__error button {
@@ -199,9 +206,10 @@ function removeEntry(showId: number) {
   grid-template-columns: 7rem minmax(0, 1fr);
   gap: 1rem;
   padding: 1rem;
-  border: 1px solid #e1e6ef;
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .watchlist__image {
@@ -209,13 +217,13 @@ function removeEntry(showId: number) {
   min-height: 10rem;
   object-fit: cover;
   border-radius: 0.4rem;
-  background: #e2e8f0;
+  background: var(--color-surface-muted);
 }
 
 .watchlist__image--empty {
   display: grid;
   place-items: center;
-  color: #475569;
+  color: var(--color-muted);
   font-size: 0.8rem;
   text-align: center;
 }
@@ -236,15 +244,28 @@ function removeEntry(showId: number) {
   font-size: 1.15rem;
 }
 
+.watchlist__date {
+  color: var(--color-muted);
+}
+
 .watchlist__remove {
   width: fit-content;
   padding: 0.5rem 0.7rem;
   border: 0;
   border-radius: 0.4rem;
-  background: #b91c1c;
+  background: var(--color-danger);
   color: #fff;
   cursor: pointer;
   font: inherit;
+}
+
+.watchlist__remove:hover {
+  opacity: 0.92;
+}
+
+.watchlist__remove:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .watchlist-list-enter-active,

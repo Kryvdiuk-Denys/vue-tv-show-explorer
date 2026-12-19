@@ -40,15 +40,26 @@ defineEmits<{
   justify-content: center;
   gap: 1rem;
   margin-top: 1.5rem;
+  color: var(--color-text);
 }
 
 button {
   padding: 0.55rem 0.8rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 0.4rem;
-  background: white;
+  background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
   font: inherit;
+}
+
+button:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 button:disabled {
