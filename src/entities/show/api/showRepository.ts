@@ -9,6 +9,19 @@ export interface ShowPage {
   hasNextPage: boolean;
 }
 
+const SHOW_PAGE_DELAY_MS = 500;
+const MAX_CATALOG_SHOWS = 1000;
+const cachedCatalog: Show[] = [];
+let nextCatalogPage = 1;
+let isCatalogComplete = false;
+let catalogLoadQueue: Promise<void> = Promise.resolve();
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw signal.reason ?? new DOMException('The operation was aborted.', 'AbortError');
+  }
+}
+
 export async function getShows(page: number, signal?: AbortSignal): Promise<ShowPage> {
   if (!Number.isInteger(page) || page < 1) {
     throw new RangeError('Show page must be a positive integer.');
@@ -30,6 +43,59 @@ export async function getShows(page: number, signal?: AbortSignal): Promise<Show
     shows: dtos.map(mapShowDto),
     hasNextPage: dtos.length > 0,
   };
+}
+
+export async function getAllShows(
+  signal?: AbortSignal,
+  onProgress?: (loadedCount: number) => void,
+): Promise<Show[]> {
+  const previousLoad = catalogLoadQueue;
+  let releaseLoad!: () => void;
+  catalogLoadQueue = new Promise<void>((resolve) => {
+    releaseLoad = resolve;
+  });
+  await previousLoad;
+
+  try {
+    throwIfAborted(signal);
+
+    if (isCatalogComplete) {
+      onProgress?.(cachedCatalog.length);
+      return [...cachedCatalog];
+    }
+
+    onProgress?.(cachedCatalog.length);
+
+    while (true) {
+      if (nextCatalogPage > 1) {
+        await new Promise((resolve) => setTimeout(resolve, SHOW_PAGE_DELAY_MS));
+      }
+      throwIfAborted(signal);
+
+      const result = await getShows(nextCatalogPage, signal);
+      throwIfAborted(signal);
+
+      if (!result.hasNextPage) {
+        isCatalogComplete = true;
+        break;
+      }
+
+      const remainingSlots = MAX_CATALOG_SHOWS - cachedCatalog.length;
+      cachedCatalog.push(...result.shows.slice(0, remainingSlots));
+      onProgress?.(cachedCatalog.length);
+
+      if (cachedCatalog.length >= MAX_CATALOG_SHOWS) {
+        isCatalogComplete = true;
+        break;
+      }
+
+      nextCatalogPage += 1;
+    }
+
+    return [...cachedCatalog];
+  } finally {
+    releaseLoad();
+  }
 }
 
 export async function searchShows(query: string, signal?: AbortSignal): Promise<Show[]> {

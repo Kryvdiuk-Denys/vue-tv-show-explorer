@@ -1,15 +1,16 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
+import PrimeVue from 'primevue/config';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Show } from '@/entities/show';
 
 import ShowCatalog from './ShowCatalog.vue';
-import { getShows, searchShows } from '@/entities/show/api/showRepository';
+import { getAllShows, searchShows } from '@/entities/show/api/showRepository';
 
 vi.mock('@/entities/show/api/showRepository', () => ({
-  getShows: vi.fn(),
+  getAllShows: vi.fn(),
   searchShows: vi.fn(),
 }));
 
@@ -46,15 +47,39 @@ const shows: Show[] = [
   },
 ];
 
+const multiPageCatalog: Show[] = [
+  ...Array.from({ length: 24 }, (_, index) => ({
+    ...shows[0],
+    id: index + 1,
+    name: `Show ${String(index + 1).padStart(2, '0')}`,
+    genres: ['Comedy'],
+    rating: index + 1,
+  })),
+  {
+    ...shows[0],
+    id: 25,
+    name: 'Zulu',
+    genres: ['Drama'],
+    rating: 100,
+  },
+];
+
 async function mountCatalog(path = '/shows') {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/shows', component: ShowCatalog }],
+    routes: [
+      { path: '/shows', component: ShowCatalog },
+      {
+        path: '/shows/:id',
+        name: 'show-details',
+        component: { template: '<div />' },
+      },
+    ],
   });
   await router.push(path);
   await router.isReady();
   const wrapper = mount(ShowCatalog, {
-    global: { plugins: [createPinia(), router] },
+    global: { plugins: [createPinia(), router, PrimeVue] },
   });
   return { wrapper, router };
 }
@@ -62,64 +87,97 @@ async function mountCatalog(path = '/shows') {
 describe('ShowCatalog', () => {
   beforeEach(() => {
     localStorage.clear();
-    vi.mocked(getShows).mockReset();
+    vi.mocked(getAllShows).mockReset();
     vi.mocked(searchShows).mockReset();
   });
 
-  it('shows loading while the server page request is pending', async () => {
-    vi.mocked(getShows).mockReturnValue(new Promise(() => {}));
+  it('shows catalog progress while loading all pages', async () => {
+    vi.mocked(getAllShows).mockReturnValue(new Promise(() => {}));
     const { wrapper } = await mountCatalog('/shows?page=2');
 
-    expect(wrapper.get('[role="status"]').text()).toContain('Завантаження');
-    expect(getShows).toHaveBeenCalledWith(2, expect.any(AbortSignal));
+    expect(wrapper.get('[role="status"]').text()).toContain('Завантажено');
+    expect(getAllShows).toHaveBeenCalledWith(expect.any(AbortSignal), expect.any(Function));
     wrapper.unmount();
   });
 
-  it('loads URL-selected server page and handles browser back/forward', async () => {
-    vi.mocked(getShows).mockResolvedValue({ shows, hasNextPage: true });
+  it('paginates the full local catalog and handles browser back/forward without refetching', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(multiPageCatalog);
     const { wrapper, router } = await mountCatalog('/shows?page=2');
     await flushPromises();
-    expect(getShows).toHaveBeenLastCalledWith(2, expect.any(AbortSignal));
+    expect(wrapper.findAll('.show-card__title').map((title) => title.text())).toEqual(['Zulu']);
 
-    await router.push('/shows?page=3');
+    await router.push('/shows?page=1');
     await flushPromises();
-    expect(getShows).toHaveBeenLastCalledWith(3, expect.any(AbortSignal));
+    expect(wrapper.findAll('.show-card__title')).toHaveLength(24);
 
     router.back();
     await flushPromises();
     await flushPromises();
 
     expect(router.currentRoute.value.query.page).toBe('2');
-    expect(getShows).toHaveBeenLastCalledWith(2, expect.any(AbortSignal));
+    expect(wrapper.findAll('.show-card__title').map((title) => title.text())).toEqual(['Zulu']);
+    expect(getAllShows).toHaveBeenCalledTimes(1);
     wrapper.unmount();
   });
 
-  it('filters by genre and sorts locally without another server request', async () => {
-    vi.mocked(getShows).mockResolvedValue({ shows, hasNextPage: true });
+  it('filters and sorts shows across the entire loaded catalog', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(multiPageCatalog);
+    const { wrapper } = await mountCatalog('/shows?page=2');
+    await flushPromises();
+
+    await wrapper
+      .findAll('.catalog__genre-chip')
+      .find((chip) => chip.text() === 'Drama')!
+      .trigger('click');
+    await flushPromises();
+    expect(wrapper.findAll('.show-card__title').map((title) => title.text())).toEqual(['Zulu']);
+
+    await wrapper
+      .findAll('.catalog__genre-chip')
+      .find((chip) => chip.text() === 'Drama')!
+      .trigger('click');
+    await flushPromises();
+    await wrapper.findAll('select')[2].setValue('rating-desc');
+    await flushPromises();
+    expect(wrapper.findAll('.show-card__title')[0].text()).toBe('Zulu');
+    expect(getAllShows).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it('cycles the featured show and lets a mood shortcut filter the catalog', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(shows);
     const { wrapper } = await mountCatalog();
     await flushPromises();
 
-    await wrapper.get('select').setValue('Drama');
-    await flushPromises();
-    expect(wrapper.findAll('.show-card__title').map((title) => title.text())).toEqual([
-      'Alpha',
-      'Gamma',
-    ]);
+    expect(wrapper.get('#feature-title').text()).toBe('Beta');
+    expect(wrapper.findAll('.catalog__showcase-pick')).toHaveLength(3);
+    expect(wrapper.get('.catalog__showcase-pick').attributes('href')).toBe('/shows/2');
 
-    await wrapper.findAll('select')[1].setValue('rating-desc');
+    await wrapper.get('[aria-label="Наступний серіал"]').trigger('click');
+    expect(wrapper.get('#feature-title').text()).toBe('Gamma');
+    expect(wrapper.get('.catalog__feature-position').text()).toBe('02 / 03');
+
+    await wrapper.get('.catalog__mood-button').trigger('click');
     await flushPromises();
-    expect(wrapper.findAll('.show-card__title').map((title) => title.text())).toEqual([
-      'Gamma',
-      'Alpha',
-    ]);
-    expect(getShows).toHaveBeenCalledTimes(1);
+
+    expect(wrapper.findAll('.show-card__title').map((title) => title.text())).toEqual(['Beta']);
+    wrapper.unmount();
+  });
+
+  it('combines status and minimum-rating filters from the URL', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(shows);
+    const { wrapper } = await mountCatalog('/shows?status=Running&minRating=8');
+    await flushPromises();
+
+    expect(wrapper.findAll('.show-card__title').map((title) => title.text())).toEqual(['Gamma']);
+    expect(wrapper.get('.catalog__filter-count').text()).toBe('2');
     wrapper.unmount();
   });
 
   it('shows an error and retries the failed request', async () => {
-    vi.mocked(getShows)
+    vi.mocked(getAllShows)
       .mockRejectedValueOnce(new Error('Network unavailable'))
-      .mockResolvedValueOnce({ shows, hasNextPage: true });
+      .mockResolvedValueOnce(shows);
     const { wrapper } = await mountCatalog();
     await flushPromises();
 
@@ -127,17 +185,17 @@ describe('ShowCatalog', () => {
     await wrapper.get('[role="alert"] button').trigger('click');
     await flushPromises();
 
-    expect(getShows).toHaveBeenCalledTimes(2);
+    expect(getAllShows).toHaveBeenCalledTimes(2);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     expect(wrapper.findAll('.show-card')).toHaveLength(3);
     wrapper.unmount();
   });
 
   it('shows empty state for an empty response and uses search results without pagination', async () => {
-    vi.mocked(getShows).mockResolvedValue({ shows: [], hasNextPage: false });
+    vi.mocked(getAllShows).mockResolvedValue([]);
     const empty = await mountCatalog();
     await flushPromises();
-    expect(empty.wrapper.text()).toContain('На цій сторінці серіалів немає.');
+    expect(empty.wrapper.text()).toContain('У каталозі серіалів поки немає.');
     empty.wrapper.unmount();
 
     vi.mocked(searchShows).mockResolvedValue([]);
