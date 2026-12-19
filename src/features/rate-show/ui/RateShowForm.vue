@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { RATING_COMMENT_MAX_LENGTH, RATING_MAX_SCORE, type Rating } from '@/entities/rating';
@@ -11,11 +11,13 @@ import { useRateShowForm } from '../model/useRateShowForm';
 
 const props = defineProps<{
   showId: number;
+  embedded?: boolean;
 }>();
 
 const emit = defineEmits<{
   saved: [rating: Rating];
   removed: [];
+  dirtyChange: [dirty: boolean];
 }>();
 
 const {
@@ -24,6 +26,7 @@ const {
   commentAttrs,
   errors,
   hasExisting,
+  isDirty,
   isLoadingRatings,
   loadError,
   isSaving,
@@ -42,6 +45,8 @@ const {
   onSaved: (rating) => emit('saved', rating),
   onRemoved: () => emit('removed'),
 });
+
+watch(isDirty, (dirty) => emit('dirtyChange', dirty), { immediate: true });
 
 const loadStatus = computed<SectionStatus>(() => {
   if (isLoadingRatings.value) {
@@ -62,8 +67,13 @@ const submitLabel = computed(() => {
 </script>
 
 <template>
-  <section class="rate-form" aria-labelledby="rate-form-title">
-    <h2 id="rate-form-title" class="rate-form__title">
+  <section
+    class="rate-form"
+    :class="{ 'rate-form--embedded': embedded }"
+    :aria-labelledby="embedded ? undefined : 'rate-form-title'"
+    :aria-label="embedded ? 'Форма рецензії' : undefined"
+  >
+    <h2 v-if="!embedded" id="rate-form-title" class="rate-form__title">
       {{ title }}
     </h2>
     <SectionState
@@ -148,7 +158,7 @@ const submitLabel = computed(() => {
           role="status"
         >
           Рецензію збережено.
-          <RouterLink to="/ratings"> Усі мої рецензії </RouterLink>
+          <RouterLink v-if="!embedded" to="/ratings"> Усі мої рецензії </RouterLink>
         </p>
         <p
           v-if="removeSucceeded"
@@ -166,6 +176,10 @@ const submitLabel = computed(() => {
 .rate-form {
   margin-top: 2rem;
   color: var(--color-text);
+}
+
+.rate-form--embedded {
+  margin-top: 0;
 }
 
 .rate-form__title {
