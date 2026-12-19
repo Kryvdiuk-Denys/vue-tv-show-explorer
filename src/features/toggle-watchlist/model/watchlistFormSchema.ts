@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-import { isValidDateOnly } from "@/entities/watchlist/model/watchlistSchema";
-import { WATCHLIST_STATUSES } from "@/entities/watchlist";
+import { isValidDateOnly, WATCHLIST_STATUSES } from "@/entities/watchlist";
 
 export const watchlistFormSchema = z.object({
   status: z.enum(WATCHLIST_STATUSES, {

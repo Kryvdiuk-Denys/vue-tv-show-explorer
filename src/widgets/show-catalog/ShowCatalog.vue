@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onScopeDispose, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import Button from 'primevue/button';
 import { RouterLink } from 'vue-router';
 
 import { SearchBar, useDebouncedSearch } from '@/features/search-shows';
 import { WatchlistEntryModal, WatchlistToggle } from '@/features/toggle-watchlist';
-import { getAllShows, searchShows, ShowCard, type Show } from '@/entities/show';
+import { ShowCard, useShowsCatalog, type Show } from '@/entities/show';
 import { useWatchlist } from '@/entities/watchlist';
 import type { WatchlistEntryInput } from '@/entities/watchlist';
 import { useQuerySync, useTheme } from '@/shared/lib';
@@ -18,17 +18,17 @@ const { searchTerm } = useDebouncedSearch();
 const { isDark } = useTheme();
 const watchlist = useWatchlist();
 
-const catalogShows = ref<Show[]>([]);
-const searchResults = ref<Show[]>([]);
-const showsLoaded = ref(0);
-const isLoading = ref(false);
-const errorMessage = ref('');
-const retryKey = ref(0);
+function queryString(key: string): string {
+  const value = query.value[key];
+  return typeof value === 'string' ? value : '';
+}
+
+const { catalogShows, searchResults, showsLoaded, isLoading, errorMessage, retry } =
+  useShowsCatalog(() => queryString('q'));
 const featuredIndex = ref(0);
 const selectedShow = ref<Show | null>(null);
 const isWatchlistModalOpen = ref(false);
 const watchlistActionError = ref('');
-let activeController: AbortController | undefined;
 
 const watchlistedShowIds = computed(
   () => new Set(watchlist.entries.map((entry) => entry.show.id)),
@@ -52,11 +52,6 @@ const moodOptions = [
   { genre: 'Thriller', label: 'Трохи напруги' },
   { genre: 'Drama', label: 'Пірнути в історію' },
 ];
-
-function queryString(key: string): string {
-  const value = query.value[key];
-  return typeof value === 'string' ? value : '';
-}
 
 const isSearchMode = computed(() => queryString('q').trim().length > 0);
 const shows = computed(() => (isSearchMode.value ? searchResults.value : catalogShows.value));
@@ -158,42 +153,6 @@ const activeFilterCount = computed(
     Number(Boolean(activeStatus.value)) +
     Number(minimumRating.value > 0),
 );
-
-watch(
-  [() => queryString('q'), retryKey],
-  async ([searchQuery]) => {
-    activeController?.abort();
-    const controller = new AbortController();
-    activeController = controller;
-
-    isLoading.value = true;
-    errorMessage.value = '';
-    searchResults.value = [];
-    showsLoaded.value = 0;
-
-    try {
-      if (searchQuery.trim()) {
-        searchResults.value = await searchShows(searchQuery.trim(), controller.signal);
-      } else {
-        catalogShows.value = await getAllShows(controller.signal, (loadedCount) => {
-          if (activeController === controller) showsLoaded.value = loadedCount;
-        });
-      }
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      errorMessage.value =
-        error instanceof Error ? error.message : 'Не вдалося завантажити серіали.';
-    } finally {
-      if (activeController === controller) {
-        isLoading.value = false;
-        activeController = undefined;
-      }
-    }
-  },
-  { immediate: true },
-);
-
-onScopeDispose(() => activeController?.abort());
 
 watch(recommendedShows, (items) => {
   if (featuredIndex.value >= items.length) featuredIndex.value = 0;
@@ -300,9 +259,6 @@ async function saveWatchlistEntry(input: WatchlistEntryInput) {
   }
 }
 
-function retry() {
-  retryKey.value += 1;
-}
 </script>
 
 <template>
