@@ -9,10 +9,10 @@ export interface ShowPage {
   hasNextPage: boolean;
 }
 
-const SHOW_PAGE_DELAY_MS = 500;
 const MAX_CATALOG_SHOWS = 1000;
 const cachedCatalog: Show[] = [];
 let nextCatalogPage = 1;
+let catalogPageSize = 0;
 let isCatalogComplete = false;
 let catalogLoadQueue: Promise<void> = Promise.resolve();
 
@@ -66,12 +66,7 @@ export async function getAllShows(
 
     onProgress?.(cachedCatalog.length);
 
-    while (true) {
-      if (nextCatalogPage > 1) {
-        await new Promise((resolve) => setTimeout(resolve, SHOW_PAGE_DELAY_MS));
-      }
-      throwIfAborted(signal);
-
+    while (!isCatalogComplete && cachedCatalog.length < MAX_CATALOG_SHOWS) {
       const result = await getShows(nextCatalogPage, signal);
       throwIfAborted(signal);
 
@@ -80,8 +75,10 @@ export async function getAllShows(
         break;
       }
 
+      if (catalogPageSize === 0) catalogPageSize = result.shows.length;
       const remainingSlots = MAX_CATALOG_SHOWS - cachedCatalog.length;
       cachedCatalog.push(...result.shows.slice(0, remainingSlots));
+      nextCatalogPage += 1;
       onProgress?.(cachedCatalog.length);
 
       if (cachedCatalog.length >= MAX_CATALOG_SHOWS) {
@@ -89,7 +86,31 @@ export async function getAllShows(
         break;
       }
 
-      nextCatalogPage += 1;
+      const pagesToFetch = Math.ceil((MAX_CATALOG_SHOWS - cachedCatalog.length) / catalogPageSize);
+      const pageResults = await Promise.allSettled(
+        Array.from({ length: pagesToFetch }, (_, index) =>
+          getShows(nextCatalogPage + index, signal),
+        ),
+      );
+      throwIfAborted(signal);
+
+      for (const pageResult of pageResults) {
+        if (pageResult.status === 'rejected') throw pageResult.reason;
+        if (!pageResult.value.hasNextPage) {
+          isCatalogComplete = true;
+          break;
+        }
+
+        const remainingPageSlots = MAX_CATALOG_SHOWS - cachedCatalog.length;
+        cachedCatalog.push(...pageResult.value.shows.slice(0, remainingPageSlots));
+        nextCatalogPage += 1;
+        onProgress?.(cachedCatalog.length);
+
+        if (cachedCatalog.length >= MAX_CATALOG_SHOWS) {
+          isCatalogComplete = true;
+          break;
+        }
+      }
     }
 
     return [...cachedCatalog];
