@@ -6,12 +6,12 @@ import { RatingCard, useRatingStore } from '@/entities/rating';
 import { useAsyncAction } from '@/shared/lib/use-async-action';
 import { SectionState, type SectionStatus } from '@/shared/ui/section-state';
 
-import { useShowTitles } from './model/useShowTitles';
+import { useShowPreviews } from './model/useShowPreviews';
 
 type SortKey = 'recent' | 'highest' | 'lowest';
 
 const store = useRatingStore();
-const { titleFor } = useShowTitles(() => store.ratings.map((rating) => rating.showId));
+const { previewFor } = useShowPreviews(() => store.ratings.map((rating) => rating.showId));
 
 const sortKey = ref<SortKey>('recent');
 const removingShowId = ref<number | null>(null);
@@ -146,7 +146,7 @@ onMounted(() => {
           >
             <template #title="{ showId }">
               <RouterLink :to="{ name: 'show-details', params: { id: showId } }">
-                {{ titleFor(showId) }}
+                {{ previewFor(showId).title }}
               </RouterLink>
             </template>
             <template #actions="{ rating: item }">
