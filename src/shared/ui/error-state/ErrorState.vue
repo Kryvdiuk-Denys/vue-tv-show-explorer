@@ -18,15 +18,31 @@ defineEmits<{
 </script>
 
 <template>
-  <section class="error-state" role="alert">
-    <h2 class="error-state__title">{{ title }}</h2>
-    <p v-if="$slots.default || message" class="error-state__message">
+  <section
+    class="error-state"
+    role="alert"
+  >
+    <h2 class="error-state__title">
+      {{ title }}
+    </h2>
+    <p
+      v-if="$slots.default || message"
+      class="error-state__message"
+    >
       <slot>{{ message }}</slot>
     </p>
-    <div v-if="$slots.action" class="error-state__action">
+    <div
+      v-if="$slots.action"
+      class="error-state__action"
+    >
       <slot name="action" />
     </div>
-    <button v-else-if="retryLabel" class="error-state__retry" type="button" @click="$emit('retry')">
+    <button
+      v-else-if="retryLabel"
+      class="error-state__retry"
+      type="button"
+      @click="$emit('retry')"
+    >
       {{ retryLabel }}
     </button>
   </section>

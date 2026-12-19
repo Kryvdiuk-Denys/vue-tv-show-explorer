@@ -12,12 +12,23 @@ withDefaults(
 </script>
 
 <template>
-  <section class="empty-state" role="status">
-    <h2 class="empty-state__title">{{ title }}</h2>
-    <p v-if="$slots.default || description" class="empty-state__description">
+  <section
+    class="empty-state"
+    role="status"
+  >
+    <h2 class="empty-state__title">
+      {{ title }}
+    </h2>
+    <p
+      v-if="$slots.default || description"
+      class="empty-state__description"
+    >
       <slot>{{ description }}</slot>
     </p>
-    <div v-if="$slots.action" class="empty-state__action">
+    <div
+      v-if="$slots.action"
+      class="empty-state__action"
+    >
       <slot name="action" />
     </div>
   </section>

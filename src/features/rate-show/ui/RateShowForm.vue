@@ -73,7 +73,11 @@ const submitLabel = computed(() => {
     :aria-labelledby="embedded ? undefined : 'rate-form-title'"
     :aria-label="embedded ? 'Форма рецензії' : undefined"
   >
-    <h2 v-if="!embedded" id="rate-form-title" class="rate-form__title">
+    <h2
+      v-if="!embedded"
+      id="rate-form-title"
+      class="rate-form__title"
+    >
       {{ title }}
     </h2>
     <SectionState
@@ -83,9 +87,21 @@ const submitLabel = computed(() => {
       :detail="loadError?.message"
       @retry="retryLoad"
     >
-      <form class="rate-form__form" novalidate @submit.prevent="onSubmit">
-        <fieldset class="rate-form__fieldset" :disabled="isBusy">
-          <FormField label="Оцінка" name="score" :error="errors.score" required>
+      <form
+        class="rate-form__form"
+        novalidate
+        @submit.prevent="onSubmit"
+      >
+        <fieldset
+          class="rate-form__fieldset"
+          :disabled="isBusy"
+        >
+          <FormField
+            label="Оцінка"
+            name="score"
+            :error="errors.score"
+            required
+          >
             <template #default="{ labelledby, describedby, invalid }">
               <RatingStars
                 v-model="score"
@@ -124,7 +140,11 @@ const submitLabel = computed(() => {
             :disabled="isBusy"
             :aria-busy="isSaving"
           >
-            <span v-if="isSaving" class="rate-form__spinner" aria-hidden="true" />
+            <span
+              v-if="isSaving"
+              class="rate-form__spinner"
+              aria-hidden="true"
+            />
             {{ submitLabel }}
           </button>
           <button
@@ -135,20 +155,40 @@ const submitLabel = computed(() => {
             :aria-busy="isRemoving"
             @click="onRemove"
           >
-            <span v-if="isRemoving" class="rate-form__spinner" aria-hidden="true" />
+            <span
+              v-if="isRemoving"
+              class="rate-form__spinner"
+              aria-hidden="true"
+            />
             {{ isRemoving ? 'Видалення…' : 'Видалити рецензію' }}
           </button>
         </div>
 
-        <div v-if="saveError" class="rate-form__message rate-form__message--error" role="alert">
+        <div
+          v-if="saveError"
+          class="rate-form__message rate-form__message--error"
+          role="alert"
+        >
           <p>Не вдалося зберегти рецензію: {{ saveError.message }}</p>
-          <button class="rate-form__button" type="button" @click="retrySave">
+          <button
+            class="rate-form__button"
+            type="button"
+            @click="retrySave"
+          >
             Спробувати ще раз
           </button>
         </div>
-        <div v-if="removeError" class="rate-form__message rate-form__message--error" role="alert">
+        <div
+          v-if="removeError"
+          class="rate-form__message rate-form__message--error"
+          role="alert"
+        >
           <p>Не вдалося видалити рецензію: {{ removeError.message }}</p>
-          <button class="rate-form__button" type="button" @click="retryRemove">
+          <button
+            class="rate-form__button"
+            type="button"
+            @click="retryRemove"
+          >
             Спробувати ще раз
           </button>
         </div>
@@ -158,7 +198,12 @@ const submitLabel = computed(() => {
           role="status"
         >
           Рецензію збережено.
-          <RouterLink v-if="!embedded" to="/ratings"> Усі мої рецензії </RouterLink>
+          <RouterLink
+            v-if="!embedded"
+            to="/ratings"
+          >
+            Усі мої рецензії
+          </RouterLink>
         </p>
         <p
           v-if="removeSucceeded"
