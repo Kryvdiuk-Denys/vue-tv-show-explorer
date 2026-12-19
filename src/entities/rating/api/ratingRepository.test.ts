@@ -72,11 +72,13 @@ describe('ratingRepository', () => {
     expect((await repository.getAll()).map((rating) => rating.showId)).toEqual([2]);
   });
 
-  it('ignores corrupted storage content instead of throwing', async () => {
-    expect(await createRepository(createMemoryStorage('{broken')).getAll()).toEqual([]);
-    expect(
-      await createRepository(createMemoryStorage('[{"showId":1,"score":99}]')).getAll(),
-    ).toEqual([]);
+  it('reports corrupted storage content instead of silently returning an empty list', async () => {
+    await expect(createRepository(createMemoryStorage('{broken')).getAll()).rejects.toThrow(
+      'Дані оцінок у localStorage пошкоджені.',
+    );
+    await expect(
+      createRepository(createMemoryStorage('[{"showId":1,"score":99}]')).getAll(),
+    ).rejects.toThrow('Дані оцінок у localStorage мають некоректний формат.');
   });
 
   it('rejects an invalid score and does not write it', async () => {

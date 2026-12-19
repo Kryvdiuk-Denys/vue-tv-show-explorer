@@ -36,13 +36,21 @@ export function createRatingRepository(options: RatingRepositoryOptions = {}): R
       return [];
     }
 
-    try {
-      const parsed = storedRatingsSchema.safeParse(JSON.parse(raw));
+    let value: unknown;
 
-      return parsed.success ? parsed.data : [];
+    try {
+      value = JSON.parse(raw);
     } catch {
-      return [];
+      throw new Error('Дані оцінок у localStorage пошкоджені.');
     }
+
+    const parsed = storedRatingsSchema.safeParse(value);
+
+    if (!parsed.success) {
+      throw new Error('Дані оцінок у localStorage мають некоректний формат.');
+    }
+
+    return parsed.data;
   }
 
   function writeAll(ratings: Rating[]): void {

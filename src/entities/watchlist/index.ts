@@ -13,6 +13,7 @@ export type {
   WatchlistMutationAction,
 } from "./model/useWatchlist";
 export { WATCHLIST_STATUSES, WATCHLIST_STATUS_LABELS } from "./model/types";
+export { isValidDateOnly } from "./model/watchlistSchema";
 export type {
   WatchlistEntry,
   WatchlistEntryDto,

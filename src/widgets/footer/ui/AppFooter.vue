@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router';
 
 const currentYear = new Date().getFullYear();
+const logoSrc = `${import.meta.env.BASE_URL}tv-explorer-logo.png`;
 </script>
 
 <template>
@@ -15,7 +16,7 @@ const currentYear = new Date().getFullYear();
         >
           <img
             class="app-footer__logo"
-            src="/tv-explorer-logo.png"
+            :src="logoSrc"
             alt=""
             aria-hidden="true"
           >
