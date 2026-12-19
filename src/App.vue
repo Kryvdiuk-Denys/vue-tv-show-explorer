@@ -2,6 +2,7 @@
 import { RouterView } from 'vue-router';
 
 import { AppHeader } from './widgets/header';
+import { AppFooter } from './widgets/footer';
 import { useTheme } from './shared/lib';
 import { ToastHost } from './shared/ui';
 
@@ -14,6 +15,7 @@ useTheme();
     <main class="app-main">
       <RouterView />
     </main>
+    <AppFooter />
     <ToastHost />
   </div>
 </template>

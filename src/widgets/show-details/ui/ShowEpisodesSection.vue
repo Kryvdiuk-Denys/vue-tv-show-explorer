@@ -70,9 +70,7 @@ function changePage(nextPage: number): void {
         <label
           class="episodes-section__label"
           for="episodes-season"
-        >
-          Сезон
-        </label>
+        > Сезон </label>
         <select
           id="episodes-season"
           v-model.number="selectedSeason"
@@ -139,8 +137,21 @@ function changePage(nextPage: number): void {
 }
 
 .episodes-section__title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
   margin: 0 0 1rem;
-  font-size: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  letter-spacing: -0.025em;
+}
+
+.episodes-section__title::before {
+  width: 0.25rem;
+  height: 1.4em;
+  border-radius: 999px;
+  background: var(--color-primary);
+  content: '';
 }
 
 .episodes-section__toolbar {
