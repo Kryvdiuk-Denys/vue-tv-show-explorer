@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { RatingCard, useRatingStore } from '@/entities/rating';
+import { RateShowModal } from '@/features/rate-show';
 import { useAsyncAction } from '@/shared/lib/use-async-action';
 import { SectionState, type SectionStatus } from '@/shared/ui/section-state';
 
@@ -15,7 +16,9 @@ const { previewFor } = useShowPreviews(() => store.ratings.map((rating) => ratin
 
 const sortKey = ref<SortKey>('recent');
 const removingShowId = ref<number | null>(null);
-const removedNotice = ref(false);
+const notice = ref<string | null>(null);
+const editingShowId = ref<number | null>(null);
+const isEditOpen = ref(false);
 
 const loadRequest = useAsyncAction(() => store.load());
 const removeRequest = useAsyncAction((showId: number) => store.remove(showId));
@@ -49,20 +52,26 @@ const status = computed<SectionStatus>(() => {
 
 async function handleRemove(showId: number): Promise<void> {
   removingShowId.value = showId;
-  removedNotice.value = false;
+  notice.value = null;
 
   await removeRequest.run(showId);
 
-  removedNotice.value = removeRequest.isSuccess.value;
+  notice.value = removeRequest.isSuccess.value ? 'Рецензію видалено.' : null;
   removingShowId.value = null;
 }
 
 async function retryRemove(): Promise<void> {
-  removedNotice.value = false;
+  notice.value = null;
 
   await removeRequest.retry();
 
-  removedNotice.value = removeRequest.isSuccess.value;
+  notice.value = removeRequest.isSuccess.value ? 'Рецензію видалено.' : null;
+}
+
+function openEdit(showId: number): void {
+  notice.value = null;
+  editingShowId.value = showId;
+  isEditOpen.value = true;
 }
 
 onMounted(() => {
@@ -106,11 +115,11 @@ onMounted(() => {
     </div>
 
     <p
-      v-if="removedNotice"
+      v-if="notice"
       class="ratings-page__notice"
       role="status"
     >
-      Рецензію видалено.
+      {{ notice }}
     </p>
     <div
       v-if="removeRequest.isError.value"
@@ -144,6 +153,7 @@ onMounted(() => {
             :pending="removingShowId === rating.showId && removeRequest.isPending.value"
             :poster="previewFor(rating.showId).poster"
             :poster-alt="`Постер: ${previewFor(rating.showId).title}`"
+            @edit="openEdit"
             @remove="handleRemove"
           >
             <template #title="{ showId }">
@@ -153,16 +163,24 @@ onMounted(() => {
             </template>
             <template #actions="{ rating: item }">
               <RouterLink
-                class="ratings-page__edit"
+                class="ratings-page__link"
                 :to="{ name: 'show-details', params: { id: item.showId } }"
               >
-                Редагувати
+                Сторінка серіалу
               </RouterLink>
             </template>
           </RatingCard>
         </li>
       </ul>
     </SectionState>
+
+    <RateShowModal
+      v-model="isEditOpen"
+      :show-id="editingShowId"
+      :show-title="editingShowId === null ? '' : previewFor(editingShowId).title"
+      @saved="notice = 'Рецензію оновлено.'"
+      @removed="notice = 'Рецензію видалено.'"
+    />
 
     <RouterLink
       v-if="status === 'empty'"
@@ -228,12 +246,12 @@ onMounted(() => {
   margin: 0 0 0.5rem;
 }
 
-.ratings-page__edit,
+.ratings-page__link,
 .ratings-page__catalog {
   color: var(--color-primary);
 }
 
-.ratings-page__edit:focus-visible,
+.ratings-page__link:focus-visible,
 .ratings-page__catalog:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

@@ -14,6 +14,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+  edit: [showId: number];
   remove: [showId: number];
 }>();
 
@@ -95,6 +96,15 @@ function confirmRemove(): void {
         Оновлено {{ updatedAt }}
       </p>
       <footer class="rating-card__actions">
+        <button
+          class="rating-card__button"
+          type="button"
+          :disabled="pending"
+          aria-haspopup="dialog"
+          @click="emit('edit', rating.showId)"
+        >
+          Редагувати
+        </button>
         <slot
           name="actions"
           :rating="rating"

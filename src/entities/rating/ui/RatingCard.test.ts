@@ -57,4 +57,13 @@ describe('RatingCard', () => {
 
     expect(wrapper.emitted('remove')).toEqual([[7]]);
   });
+
+  it('emits edit with the show id', async () => {
+    const wrapper = mount(RatingCard, { props: { rating } });
+    const edit = wrapper.findAll('button').find((button) => button.text() === 'Редагувати');
+
+    await edit?.trigger('click');
+
+    expect(wrapper.emitted('edit')).toEqual([[7]]);
+  });
 });
