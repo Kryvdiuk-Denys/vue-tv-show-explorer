@@ -6,8 +6,15 @@ const { toasts, dismiss } = useToast();
 
 <template>
   <Teleport to="body">
-    <section class="toast-host" aria-label="Сповіщення">
-      <TransitionGroup name="toast" tag="ol" class="toast-host__list">
+    <section
+      class="toast-host"
+      aria-label="Сповіщення"
+    >
+      <TransitionGroup
+        name="toast"
+        tag="ol"
+        class="toast-host__list"
+      >
         <li
           v-for="toast in toasts"
           :key="toast.id"
@@ -15,7 +22,9 @@ const { toasts, dismiss } = useToast();
           :class="`toast--${toast.type}`"
           :role="toast.type === 'error' ? 'alert' : 'status'"
         >
-          <p class="toast__message">{{ toast.message }}</p>
+          <p class="toast__message">
+            {{ toast.message }}
+          </p>
           <button
             class="toast__close"
             type="button"
