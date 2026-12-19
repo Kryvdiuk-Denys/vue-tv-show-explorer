@@ -2,7 +2,7 @@
 
 Вебзастосунок для пошуку серіалів, перегляду їхніх деталей, акторського складу й епізодів на Vue 3 + TypeScript (лабораторна робота №7 з курсу «Клієнтські вебсистеми»). Дані про серіали беруться з публічного TVmaze API; watchlist, особисті оцінки та тема зберігаються в `localStorage`.
 
-- **Демо:** [TV Show Explorer на GitHub Pages](https://kryvdiuk-denys.github.io/vue-tv-show-explorer/)
+- **Демо:** [TV Show Explorer на GitHub Pages](https://kryvdiuk-denys.github.io/vue-tv-show-explorer/shows)
 - **Репозиторій:** [Kryvdiuk-Denys/vue-tv-show-explorer](https://github.com/Kryvdiuk-Denys/vue-tv-show-explorer)
 
 ## Команда
