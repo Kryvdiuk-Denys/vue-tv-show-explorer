@@ -34,6 +34,9 @@ async function addToWatchlist(input: WatchlistEntryInput): Promise<void> {
         id: props.show.id,
         name: props.show.name,
         image: props.show.image,
+        genres: props.show.genres,
+        rating: props.show.rating,
+        premiered: props.show.premiered,
       },
       input,
     );

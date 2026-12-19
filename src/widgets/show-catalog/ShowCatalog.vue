@@ -4,16 +4,19 @@ import Button from 'primevue/button';
 import { RouterLink } from 'vue-router';
 
 import { SearchBar, useDebouncedSearch } from '@/features/search-shows';
+import { WatchlistForm } from '@/features/toggle-watchlist';
 import { getAllShows, searchShows, ShowCard, type Show } from '@/entities/show';
-import { useQuerySync, useTheme, useToast } from '@/shared/lib';
-import { ShowPagination } from '@/shared/ui';
+import { useWatchlist } from '@/entities/watchlist';
+import type { WatchlistEntryInput } from '@/entities/watchlist';
+import { useQuerySync, useTheme } from '@/shared/lib';
+import { Modal, ShowPagination } from '@/shared/ui';
 
 const SHOWS_PER_PAGE = 24;
 
 const { query, setQuery } = useQuerySync();
 const { searchTerm } = useDebouncedSearch();
 const { isDark } = useTheme();
-const toast = useToast();
+const watchlist = useWatchlist();
 
 const catalogShows = ref<Show[]>([]);
 const searchResults = ref<Show[]>([]);
@@ -22,7 +25,26 @@ const isLoading = ref(false);
 const errorMessage = ref('');
 const retryKey = ref(0);
 const featuredIndex = ref(0);
+const selectedShow = ref<Show | null>(null);
+const isWatchlistModalOpen = ref(false);
+const watchlistActionError = ref('');
 let activeController: AbortController | undefined;
+
+const watchlistedShowIds = computed(
+  () => new Set(watchlist.entries.map((entry) => entry.show.id)),
+);
+const selectedWatchlistEntry = computed(() =>
+  selectedShow.value
+    ? watchlist.entries.find((entry) => entry.show.id === selectedShow.value?.id)
+    : undefined,
+);
+const isWatchlistSaving = computed(
+  () =>
+    selectedShow.value !== null &&
+    watchlist.pendingMutation?.showId === selectedShow.value.id &&
+    (watchlist.pendingMutation.action === 'add' ||
+      watchlist.pendingMutation.action === 'update'),
+);
 
 const moodOptions = [
   { genre: 'Comedy', label: 'Посміятись' },
@@ -213,8 +235,48 @@ function changePage(nextPage: number) {
   void setQuery({ page: nextPage });
 }
 
-function notifyBookmark() {
-  toast.info('Список серіалів з’явиться в окремому вікні в майбутньому.');
+function openWatchlistForm(showId: number) {
+  selectedShow.value = shows.value.find((show) => show.id === showId) ?? null;
+  if (!selectedShow.value) return;
+  watchlistActionError.value = '';
+  isWatchlistModalOpen.value = true;
+}
+
+function closeWatchlistForm() {
+  if (watchlist.isMutating) return;
+  isWatchlistModalOpen.value = false;
+  selectedShow.value = null;
+  watchlistActionError.value = '';
+}
+
+async function saveWatchlistEntry(input: WatchlistEntryInput) {
+  const show = selectedShow.value;
+  if (!show) return;
+
+  watchlistActionError.value = '';
+
+  try {
+    if (selectedWatchlistEntry.value) {
+      await watchlist.update(show.id, input);
+    } else {
+      await watchlist.add(
+        {
+          id: show.id,
+          name: show.name,
+          image: show.image,
+          genres: show.genres,
+          rating: show.rating,
+          premiered: show.premiered,
+        },
+        input,
+      );
+    }
+    isWatchlistModalOpen.value = false;
+    selectedShow.value = null;
+  } catch (cause) {
+    watchlistActionError.value =
+      cause instanceof Error ? cause.message : 'Не вдалося зберегти серіал у списку.';
+  }
 }
 
 function retry() {
@@ -623,7 +685,8 @@ function retry() {
           v-for="show in visibleShows"
           :key="show.id"
           :show="show"
-          @bookmark="notifyBookmark"
+          :is-watchlisted="watchlistedShowIds.has(show.id)"
+          @bookmark="openWatchlistForm"
         />
       </div>
     </template>
@@ -635,6 +698,43 @@ function retry() {
       :disabled="isLoading"
       @page-change="changePage"
     />
+
+    <Modal
+      v-model="isWatchlistModalOpen"
+      @close="closeWatchlistForm"
+    >
+      <template #title>
+        {{ selectedWatchlistEntry ? 'Змінити запис у Watchlist' : 'Додати до Watchlist' }}
+      </template>
+
+      <div
+        v-if="selectedShow"
+        class="catalog__watchlist-dialog"
+      >
+        <p class="catalog__watchlist-show-name">
+          {{ selectedShow.name }}
+        </p>
+        <p
+          v-if="watchlistActionError"
+          class="catalog__watchlist-error"
+          role="alert"
+        >
+          {{ watchlistActionError }}
+        </p>
+        <WatchlistForm
+          :key="selectedShow.id"
+          :initial-status="selectedWatchlistEntry?.status ?? 'want-to-watch'"
+          :initial-watched-at="selectedWatchlistEntry?.watchedAt ?? null"
+          :submit-label="selectedWatchlistEntry ? 'Зберегти зміни' : 'Додати'"
+          :pending-label="selectedWatchlistEntry ? 'Збереження…' : 'Додавання…'"
+          cancel-label="Скасувати"
+          :pending="isWatchlistSaving"
+          :disabled="watchlist.isMutating"
+          @save="saveWatchlistEntry"
+          @cancel="closeWatchlistForm"
+        />
+      </div>
+    </Modal>
   </section>
 </template>
 
@@ -643,6 +743,22 @@ function retry() {
   display: grid;
   gap: 1.65rem;
   color: var(--color-text);
+}
+
+.catalog__watchlist-dialog {
+  display: grid;
+  gap: 1rem;
+}
+
+.catalog__watchlist-show-name {
+  margin: 0;
+  color: var(--color-muted);
+  font-weight: 650;
+}
+
+.catalog__watchlist-error {
+  margin: 0;
+  color: var(--color-danger);
 }
 
 .catalog__header {

@@ -9,6 +9,9 @@ const show: WatchlistShow = {
   id: 21,
   name: "Example show",
   image: null,
+  genres: ["Drama"],
+  rating: 8.4,
+  premiered: "2020-01-15",
 };
 
 const wantToWatch = {
@@ -45,6 +48,7 @@ describe("watchlist store", () => {
     finishSave();
     await addRequest;
     expect(store.entries).toHaveLength(1);
+    expect(store.entries[0].show).toEqual(show);
 
     const updateRequest = store.update(show.id, watched);
     expect(store.pendingMutation).toEqual({ showId: show.id, action: "update" });

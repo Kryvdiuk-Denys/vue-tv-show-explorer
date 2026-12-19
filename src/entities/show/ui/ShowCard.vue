@@ -3,9 +3,13 @@ import { RouterLink } from 'vue-router';
 
 import type { Show } from '../model/show';
 
-defineProps<{
-  show: Show;
-}>();
+withDefaults(
+  defineProps<{
+    show: Show;
+    isWatchlisted?: boolean;
+  }>(),
+  { isWatchlisted: false },
+);
 
 defineEmits<{
   bookmark: [id: number];
@@ -66,9 +70,11 @@ defineEmits<{
 
     <button
       class="show-card__bookmark"
+      :class="{ 'show-card__bookmark--saved': isWatchlisted }"
       type="button"
-      :aria-label="`Список серіалів: ${show.name}`"
-      title="Список серіалів"
+      :aria-label="`${isWatchlisted ? 'Редагувати' : 'Додати'} ${show.name} ${isWatchlisted ? 'у' : 'до'} списку перегляду`"
+      :aria-pressed="isWatchlisted"
+      :title="isWatchlisted ? 'У списку перегляду' : 'Додати до списку перегляду'"
       @click="$emit('bookmark', show.id)"
     >
       <svg
@@ -78,11 +84,13 @@ defineEmits<{
       >
         <path
           d="M6.75 4.25h10.5a1.5 1.5 0 0 1 1.5 1.5v14l-6.75-4.5-6.75 4.5v-14a1.5 1.5 0 0 1 1.5-1.5Z"
+          :fill="isWatchlisted ? 'currentColor' : 'none'"
           stroke="currentColor"
           stroke-width="1.7"
           stroke-linejoin="round"
         />
         <path
+          v-if="!isWatchlisted"
           d="M12 7.5v5m-2.5-2.5h5"
           stroke="currentColor"
           stroke-width="1.7"
@@ -236,6 +244,15 @@ defineEmits<{
 .show-card__bookmark:hover {
   transform: scale(1.06);
   background: var(--color-primary);
+}
+
+.show-card__bookmark--saved {
+  color: #ffc75e;
+  background: rgb(26 30 35 / 88%);
+}
+
+.show-card__bookmark--saved:hover {
+  color: #fff;
 }
 
 .show-card__bookmark:focus-visible {

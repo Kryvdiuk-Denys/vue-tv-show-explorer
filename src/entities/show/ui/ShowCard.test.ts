@@ -17,7 +17,7 @@ const show: Show = {
 };
 
 describe('ShowCard', () => {
-  async function mountCard(cardShow = show) {
+  async function mountCard(cardShow = show, isWatchlisted = false) {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -35,7 +35,7 @@ describe('ShowCard', () => {
     await router.push('/');
     await router.isReady();
     const wrapper = mount(ShowCard, {
-      props: { show: cardShow },
+      props: { show: cardShow, isWatchlisted },
       global: { plugins: [router] },
     });
     return { wrapper, router };
@@ -63,5 +63,15 @@ describe('ShowCard', () => {
 
     expect(wrapper.find('img').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('★');
+  });
+
+  it('renders a filled bookmark when the show is already saved', async () => {
+    const { wrapper } = await mountCard(show, true);
+    const bookmark = wrapper.get('.show-card__bookmark');
+
+    expect(bookmark.attributes('aria-pressed')).toBe('true');
+    expect(bookmark.classes()).toContain('show-card__bookmark--saved');
+    expect(bookmark.find('path').attributes('fill')).toBe('currentColor');
+    expect(bookmark.attributes('aria-label')).toContain('Редагувати');
   });
 });

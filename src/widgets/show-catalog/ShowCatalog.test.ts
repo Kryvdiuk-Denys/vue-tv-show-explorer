@@ -191,6 +191,47 @@ describe('ShowCatalog', () => {
     wrapper.unmount();
   });
 
+  it('opens the watchlist dialog, cancels it, and saves a show with its metadata', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(shows);
+    const { wrapper } = await mountCatalog();
+    await flushPromises();
+
+    await wrapper.find('.show-card__bookmark').trigger('click');
+    expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Додати до Watchlist',
+    );
+    expect(document.body.querySelector('[role="dialog"] select')).not.toBeNull();
+    expect(document.body.querySelector('[role="dialog"] input[type="date"]')).not.toBeNull();
+
+    await wrapper.findComponent({ name: 'WatchlistForm' }).get('button[type="button"]').trigger('click');
+    await flushPromises();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+
+    await wrapper.find('.show-card__bookmark').trigger('click');
+    const form = wrapper.findComponent({ name: 'WatchlistForm' }).get('form');
+    vi.useFakeTimers();
+    await form.trigger('submit');
+    await vi.advanceTimersByTimeAsync(300);
+    await flushPromises();
+    vi.useRealTimers();
+
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(wrapper.find('.show-card__bookmark').attributes('aria-pressed')).toBe('true');
+    const storedEntries = JSON.parse(
+      localStorage.getItem('vue-tv-show-explorer:watchlist') ?? '[]',
+    );
+    expect(storedEntries[0]).toMatchObject({
+      id: 1,
+      name: 'Alpha',
+      genres: ['Drama'],
+      rating: 5,
+      premiered: '2020-01-01',
+      status: 'want-to-watch',
+      watchedAt: null,
+    });
+    wrapper.unmount();
+  });
+
   it('shows empty state for an empty response and uses search results without pagination', async () => {
     vi.mocked(getAllShows).mockResolvedValue([]);
     const empty = await mountCatalog();
