@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Button from 'primevue/button';
 import { ref, watch } from "vue";
 
 import {
@@ -120,7 +121,7 @@ function submit() {
     </label>
 
     <div class="watchlist-form__actions">
-      <button
+      <Button
         type="submit"
         :disabled="pending || disabled"
         :aria-busy="pending"
@@ -131,16 +132,18 @@ function submit() {
           aria-hidden="true"
         />
         {{ pending ? pendingLabel : submitLabel }}
-      </button>
-      <button
+      </Button>
+      <Button
         v-if="cancelLabel"
         type="button"
         :disabled="pending || disabled"
         class="watchlist-form__cancel"
+        severity="secondary"
+        outlined
         @click="emit('cancel')"
       >
         {{ cancelLabel }}
-      </button>
+      </Button>
     </div>
   </form>
 </template>
@@ -188,28 +191,11 @@ function submit() {
 }
 
 .watchlist-form__actions button {
-  padding: 0.5rem 0.75rem;
-  border: 0;
-  border-radius: 0.4rem;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
   cursor: pointer;
-  font: inherit;
-}
-
-.watchlist-form__actions button:hover {
-  opacity: 0.92;
 }
 
 .watchlist-form__actions .watchlist-form__cancel {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-muted);
-  color: var(--color-text);
-}
-
-.watchlist-form__actions .watchlist-form__cancel:hover {
-  background: var(--color-surface);
-  opacity: 1;
+  text-decoration: none;
 }
 
 .watchlist-form input:focus-visible,
@@ -217,11 +203,6 @@ function submit() {
 .watchlist-form__actions button:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-.watchlist-form__actions button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
 }
 
 .watchlist-form__spinner {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import Button from "primevue/button";
 import { RouterLink } from "vue-router";
 
 import type { Show } from "@/entities/show";
@@ -50,24 +51,31 @@ async function addToWatchlist(input: WatchlistEntryInput): Promise<void> {
       <p class="watchlist-toggle__saved">
         У watchlist: {{ WATCHLIST_STATUS_LABELS[entry.status] }}
       </p>
-      <RouterLink 
-        class="watchlist-toggle__link" 
+      <RouterLink
+        class="watchlist-toggle__link"
         to="/watchlist"
       >
-        Керувати списком
+        У списку
       </RouterLink>
     </template>
 
     <template v-else>
-      <button
+      <Button
         v-if="!isOpen"
         class="watchlist-toggle__button"
         type="button"
         :disabled="watchlist.isMutating"
+        severity="secondary"
+        outlined
+        size="small"
         @click="isOpen = true"
       >
-        Додати до watchlist
-      </button>
+        <span
+          class="watchlist-toggle__plus"
+          aria-hidden="true"
+        >+</span>
+        Додати до списку
+      </Button>
 
       <WatchlistForm
         v-else
@@ -96,43 +104,48 @@ async function addToWatchlist(input: WatchlistEntryInput): Promise<void> {
 <style scoped>
 .watchlist-toggle {
   display: grid;
-  gap: 0.6rem;
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.6rem;
-  background: var(--color-surface);
+  gap: 0.45rem;
+  padding: 0 0.15rem;
   color: var(--color-text);
 }
 
-.watchlist-toggle__button,
 .watchlist-toggle__link {
-  width: fit-content;
-  padding: 0.5rem 0.7rem;
-  border: 0;
-  border-radius: 0.4rem;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  cursor: pointer;
-  font: inherit;
+  justify-self: start;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.watchlist-toggle__button:hover,
 .watchlist-toggle__link:hover {
-  opacity: 0.92;
+  color: var(--color-primary);
 }
 
-.watchlist-toggle__button:focus-visible,
-.watchlist-toggle__link:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+.watchlist-toggle__button {
+  width: 100%;
+  justify-content: center;
+  gap: 0.4rem;
+  border-color: var(--color-border);
+  color: var(--color-text);
+  background: transparent;
+}
 
+.watchlist-toggle__button:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.watchlist-toggle__plus {
+  font-size: 1.05rem;
+  line-height: 1;
 }
 
 .watchlist-toggle__saved {
   margin: 0;
-  font-size: 0.9rem;
-  font-weight: 600;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
 }
 
 .watchlist-toggle__error {
