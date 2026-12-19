@@ -4,12 +4,12 @@ import Button from 'primevue/button';
 import { RouterLink } from 'vue-router';
 
 import { SearchBar, useDebouncedSearch } from '@/features/search-shows';
-import { WatchlistForm } from '@/features/toggle-watchlist';
+import { WatchlistEntryModal } from '@/features/toggle-watchlist';
 import { getAllShows, searchShows, ShowCard, type Show } from '@/entities/show';
 import { useWatchlist } from '@/entities/watchlist';
 import type { WatchlistEntryInput } from '@/entities/watchlist';
 import { useQuerySync, useTheme } from '@/shared/lib';
-import { Modal, ShowPagination } from '@/shared/ui';
+import { ShowPagination } from '@/shared/ui';
 
 const SHOWS_PER_PAGE = 24;
 
@@ -699,42 +699,18 @@ function retry() {
       @page-change="changePage"
     />
 
-    <Modal
+    <WatchlistEntryModal
       v-model="isWatchlistModalOpen"
-      @close="closeWatchlistForm"
-    >
-      <template #title>
-        {{ selectedWatchlistEntry ? 'Змінити запис у Watchlist' : 'Додати до Watchlist' }}
-      </template>
-
-      <div
-        v-if="selectedShow"
-        class="catalog__watchlist-dialog"
-      >
-        <p class="catalog__watchlist-show-name">
-          {{ selectedShow.name }}
-        </p>
-        <p
-          v-if="watchlistActionError"
-          class="catalog__watchlist-error"
-          role="alert"
-        >
-          {{ watchlistActionError }}
-        </p>
-        <WatchlistForm
-          :key="selectedShow.id"
-          :initial-status="selectedWatchlistEntry?.status ?? 'want-to-watch'"
-          :initial-watched-at="selectedWatchlistEntry?.watchedAt ?? null"
-          :submit-label="selectedWatchlistEntry ? 'Зберегти зміни' : 'Додати'"
-          :pending-label="selectedWatchlistEntry ? 'Збереження…' : 'Додавання…'"
-          cancel-label="Скасувати"
-          :pending="isWatchlistSaving"
-          :disabled="watchlist.isMutating"
-          @save="saveWatchlistEntry"
-          @cancel="closeWatchlistForm"
-        />
-      </div>
-    </Modal>
+      :show="selectedShow"
+      :saved="Boolean(selectedWatchlistEntry)"
+      :initial-status="selectedWatchlistEntry?.status ?? 'want-to-watch'"
+      :initial-watched-at="selectedWatchlistEntry?.watchedAt ?? null"
+      :pending="isWatchlistSaving"
+      :disabled="watchlist.isMutating"
+      :error="watchlistActionError"
+      @save="saveWatchlistEntry"
+      @cancel="closeWatchlistForm"
+    />
   </section>
 </template>
 
@@ -743,22 +719,6 @@ function retry() {
   display: grid;
   gap: 1.65rem;
   color: var(--color-text);
-}
-
-.catalog__watchlist-dialog {
-  display: grid;
-  gap: 1rem;
-}
-
-.catalog__watchlist-show-name {
-  margin: 0;
-  color: var(--color-muted);
-  font-weight: 650;
-}
-
-.catalog__watchlist-error {
-  margin: 0;
-  color: var(--color-danger);
 }
 
 .catalog__header {
