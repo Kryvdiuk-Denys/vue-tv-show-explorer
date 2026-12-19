@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { WATCHLIST_STATUSES, type WatchlistEntryDto } from "./types";
+import { WATCHLIST_STATUSES } from "./types";
 
 export function isValidDateOnly(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -32,10 +32,13 @@ export function isValidDateOnly(value: string): boolean {
   return day <= daysInMonth[month - 1];
 }
 
-const storedWatchlistEntrySchema: z.ZodType<WatchlistEntryDto> = z.object({
+const storedWatchlistEntrySchema = z.object({
   id: z.number().int().positive(),
   name: z.string().trim().min(1),
   image: z.string().nullable(),
+  genres: z.array(z.string()).default([]),
+  rating: z.number().nullable().default(null),
+  premiered: z.string().nullable().default(null),
   status: z.enum(WATCHLIST_STATUSES),
   watchedAt: z
     .string()

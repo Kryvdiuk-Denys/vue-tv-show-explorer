@@ -2,9 +2,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import PrimeVue from 'primevue/config';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Show } from '@/entities/show';
+import { useToast } from '@/shared/lib/useToast';
 
 import ShowCatalog from './ShowCatalog.vue';
 import { getAllShows, searchShows } from '@/entities/show/api/showRepository';
@@ -86,9 +87,16 @@ async function mountCatalog(path = '/shows') {
 
 describe('ShowCatalog', () => {
   beforeEach(() => {
+    vi.useRealTimers();
     localStorage.clear();
+    useToast().clear();
     vi.mocked(getAllShows).mockReset();
     vi.mocked(searchShows).mockReset();
+  });
+
+  afterEach(() => {
+    useToast().clear();
+    vi.useRealTimers();
   });
 
   it('shows catalog progress while loading all pages', async () => {
@@ -151,7 +159,7 @@ describe('ShowCatalog', () => {
 
     expect(wrapper.get('#feature-title').text()).toBe('Beta');
     expect(wrapper.findAll('.catalog__showcase-pick')).toHaveLength(3);
-    expect(wrapper.get('.catalog__showcase-pick').attributes('href')).toBe('/shows/2');
+    expect(wrapper.get('.catalog__showcase-pick').attributes('aria-pressed')).toBe('true');
 
     await wrapper.get('[aria-label="Наступний серіал"]').trigger('click');
     expect(wrapper.get('#feature-title').text()).toBe('Gamma');
@@ -161,6 +169,36 @@ describe('ShowCatalog', () => {
     await flushPromises();
 
     expect(wrapper.findAll('.show-card__title').map((title) => title.text())).toEqual(['Beta']);
+    wrapper.unmount();
+  });
+
+  it('switches the featured show when selecting a left-side recommendation', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(shows);
+    const { wrapper, router } = await mountCatalog();
+    await flushPromises();
+
+    const gammaPick = wrapper
+      .findAll('.catalog__showcase-pick')
+      .find((pick) => pick.text().includes('Gamma'))!;
+    await gammaPick.trigger('click');
+
+    expect(wrapper.get('#feature-title').text()).toBe('Gamma');
+    expect(gammaPick.attributes('aria-pressed')).toBe('true');
+    expect(router.currentRoute.value.path).toBe('/shows');
+    wrapper.unmount();
+  });
+
+  it('opens the Watchlist dialog from the featured carousel action', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(shows);
+    const { wrapper } = await mountCatalog();
+    await flushPromises();
+
+    const watchlistButton = wrapper.get('.catalog__feature-actions button');
+    expect(watchlistButton.text()).toContain('До Watchlist');
+    await watchlistButton.trigger('click');
+
+    expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain('Beta');
+    expect(document.body.querySelector('[role="dialog"] select')).not.toBeNull();
     wrapper.unmount();
   });
 
@@ -188,6 +226,58 @@ describe('ShowCatalog', () => {
     expect(getAllShows).toHaveBeenCalledTimes(2);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     expect(wrapper.findAll('.show-card')).toHaveLength(3);
+    wrapper.unmount();
+  });
+
+  it('opens the watchlist dialog, cancels it, and saves a show with its metadata', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(shows);
+    const { wrapper } = await mountCatalog();
+    await flushPromises();
+
+    await wrapper.find('.show-card__bookmark').trigger('click');
+    expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Додати до Watchlist',
+    );
+    expect(document.body.querySelector('[role="dialog"] select')).not.toBeNull();
+    expect(document.body.querySelector('[role="dialog"] input[type="date"]')).not.toBeNull();
+
+    await wrapper.findComponent({ name: 'WatchlistForm' }).get('button[type="button"]').trigger('click');
+    await flushPromises();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+
+    await wrapper.find('.show-card__bookmark').trigger('click');
+    const form = wrapper.findComponent({ name: 'WatchlistForm' }).get('form');
+    vi.useFakeTimers();
+    await form.trigger('submit');
+    await vi.advanceTimersByTimeAsync(300);
+    await flushPromises();
+    vi.useRealTimers();
+
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(wrapper.find('.show-card__bookmark').attributes('aria-pressed')).toBe('true');
+    const storedEntries = JSON.parse(
+      localStorage.getItem('vue-tv-show-explorer:watchlist') ?? '[]',
+    );
+    expect(storedEntries[0]).toMatchObject({
+      id: 1,
+      name: 'Alpha',
+      genres: ['Drama'],
+      rating: 5,
+      premiered: '2020-01-01',
+      status: 'want-to-watch',
+      watchedAt: null,
+    });
+
+    useToast().clear();
+    vi.useFakeTimers();
+    await wrapper.find('.show-card__bookmark').trigger('click');
+    await vi.advanceTimersByTimeAsync(300);
+    await flushPromises();
+    useToast().clear();
+    vi.useRealTimers();
+
+    expect(wrapper.find('.show-card__bookmark').attributes('aria-pressed')).toBe('false');
+    expect(localStorage.getItem('vue-tv-show-explorer:watchlist')).toBe('[]');
     wrapper.unmount();
   });
 
