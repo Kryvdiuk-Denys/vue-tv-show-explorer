@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import Button from 'primevue/button';
+import ProgressSpinner from 'primevue/progressspinner';
+
 import type { SectionStatus } from './sectionStatus';
 
 withDefaults(
@@ -36,7 +39,12 @@ defineSlots<{
     <span
       class="section-state__spinner"
       aria-hidden="true"
-    />
+    >
+      <ProgressSpinner
+        stroke-width="6"
+        aria-hidden="true"
+      />
+    </span>
     {{ loadingLabel }}
   </div>
   <div
@@ -53,13 +61,15 @@ defineSlots<{
     >
       {{ detail }}
     </p>
-    <button
+    <Button
       class="section-state__retry"
       type="button"
+      severity="danger"
+      outlined
       @click="emit('retry')"
     >
       Спробувати ще раз
-    </button>
+    </Button>
   </div>
   <p
     v-else-if="status === 'empty'"
@@ -102,17 +112,7 @@ defineSlots<{
 }
 
 .section-state__retry {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-danger);
-  border-radius: 0.5rem;
-  color: var(--color-danger);
-  background: var(--color-surface);
-  font: inherit;
   cursor: pointer;
-}
-
-.section-state__retry:hover {
-  background: var(--color-danger-surface);
 }
 
 .section-state__retry:focus-visible {
@@ -121,22 +121,18 @@ defineSlots<{
 }
 
 .section-state__spinner {
+  display: inline-flex;
   width: 1rem;
   height: 1rem;
-  border: 2px solid var(--color-border);
-  border-top-color: var(--color-primary);
-  border-radius: 50%;
-  animation: section-state-spin 0.8s linear infinite;
 }
 
-@keyframes section-state-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.section-state__spinner :deep(.p-progressspinner) {
+  width: 1rem;
+  height: 1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .section-state__spinner {
+  .section-state__spinner :deep(.p-progressspinner-circle) {
     animation-duration: 3s;
   }
 }
