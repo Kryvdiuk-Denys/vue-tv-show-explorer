@@ -142,6 +142,8 @@ onMounted(() => {
           <RatingCard
             :rating="rating"
             :pending="removingShowId === rating.showId && removeRequest.isPending.value"
+            :poster="previewFor(rating.showId).poster"
+            :poster-alt="`Постер: ${previewFor(rating.showId).title}`"
             @remove="handleRemove"
           >
             <template #title="{ showId }">
