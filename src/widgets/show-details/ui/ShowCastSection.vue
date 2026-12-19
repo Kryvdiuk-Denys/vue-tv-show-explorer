@@ -82,6 +82,7 @@ watch(
 <style scoped>
 .cast-section {
   margin-top: 2rem;
+  color: var(--color-text);
 }
 
 .cast-section__title {
@@ -101,20 +102,20 @@ watch(
 .cast-section__toggle {
   margin-top: 1rem;
   padding: 0.5rem 1rem;
-  border: 1px solid #c8d0de;
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  color: inherit;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-surface);
   font: inherit;
   cursor: pointer;
 }
 
 .cast-section__toggle:hover {
-  background: #f5f7fb;
+  background: var(--color-surface-muted);
 }
 
 .cast-section__toggle:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 </style>

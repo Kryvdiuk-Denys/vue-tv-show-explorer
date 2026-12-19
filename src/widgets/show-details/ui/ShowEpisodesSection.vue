@@ -104,6 +104,7 @@ const status = computed<SectionStatus>(() => {
 <style scoped>
 .episodes-section {
   margin-top: 2rem;
+  color: var(--color-text);
 }
 
 .episodes-section__title {
@@ -121,11 +122,16 @@ const status = computed<SectionStatus>(() => {
 
 .episodes-section__select {
   padding: 0.5rem 0.75rem;
-  border: 1px solid #c8d0de;
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  color: inherit;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-surface);
   font: inherit;
+}
+
+.episodes-section__select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .episodes-section__list {
@@ -138,9 +144,10 @@ const status = computed<SectionStatus>(() => {
 
 .episode {
   padding: 0.75rem 1rem;
-  border: 1px solid #e1e6ef;
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .episode__header {
@@ -151,7 +158,7 @@ const status = computed<SectionStatus>(() => {
 }
 
 .episode__code {
-  color: #2563eb;
+  color: var(--color-primary);
   font-size: 0.875rem;
   font-weight: 700;
 }
@@ -163,13 +170,13 @@ const status = computed<SectionStatus>(() => {
 }
 
 .episode__rating {
-  color: #b54708;
+  color: var(--color-primary);
   font-size: 0.875rem;
 }
 
 .episode__meta {
   margin: 0.25rem 0 0;
-  color: #5b6477;
+  color: var(--color-muted);
   font-size: 0.875rem;
 }
 

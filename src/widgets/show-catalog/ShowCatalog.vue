@@ -209,6 +209,7 @@ function retry() {
 .catalog {
   display: grid;
   gap: 1.25rem;
+  color: var(--color-text);
 }
 
 .catalog__header {
@@ -225,7 +226,7 @@ function retry() {
 
 .catalog__header p {
   margin: 0.4rem 0 0;
-  color: #475569;
+  color: var(--color-muted);
 }
 
 .catalog__filters {
@@ -245,10 +246,16 @@ function retry() {
   min-height: 2.5rem;
   min-width: 12rem;
   padding: 0.5rem 0.65rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 0.45rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
+}
+
+.catalog__filters select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .catalog__grid {
@@ -259,23 +266,35 @@ function retry() {
 
 .catalog__message {
   padding: 1rem;
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .catalog__message--error {
-  color: #991b1b;
-  background: #fef2f2;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background: var(--color-danger-surface);
 }
 
 .catalog__message button {
   padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: 0.4rem;
-  background: #991b1b;
-  color: white;
+  background: var(--color-danger);
+  color: #fff;
   cursor: pointer;
   font: inherit;
+}
+
+.catalog__message button:hover {
+  opacity: 0.92;
+}
+
+.catalog__message button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .catalog__item {

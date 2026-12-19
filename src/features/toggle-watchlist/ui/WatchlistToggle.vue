@@ -98,9 +98,10 @@ async function addToWatchlist(input: WatchlistEntryInput): Promise<void> {
   display: grid;
   gap: 0.6rem;
   padding: 0.75rem;
-  border: 1px solid #e1e6ef;
+  border: 1px solid var(--color-border);
   border-radius: 0.6rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .watchlist-toggle__button,
@@ -109,16 +110,23 @@ async function addToWatchlist(input: WatchlistEntryInput): Promise<void> {
   padding: 0.5rem 0.7rem;
   border: 0;
   border-radius: 0.4rem;
-  background: #0f766e;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   cursor: pointer;
   font: inherit;
   text-decoration: none;
 }
 
-.watchlist-toggle__button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
+.watchlist-toggle__button:hover,
+.watchlist-toggle__link:hover {
+  opacity: 0.92;
+}
+
+.watchlist-toggle__button:focus-visible,
+.watchlist-toggle__link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+
 }
 
 .watchlist-toggle__saved {
@@ -129,7 +137,7 @@ async function addToWatchlist(input: WatchlistEntryInput): Promise<void> {
 
 .watchlist-toggle__error {
   margin: 0;
-  color: #b91c1c;
+  color: var(--color-danger);
   font-size: 0.9rem;
 }
 </style>

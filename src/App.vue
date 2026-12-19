@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router';
+import { useTheme } from './shared/lib';
+import { ToastHost } from './shared/ui';
+
+useTheme();
 </script>
 
 <template>
@@ -15,5 +19,6 @@ import { RouterLink, RouterView } from 'vue-router';
     <main class="app-main">
       <RouterView />
     </main>
+    <ToastHost />
   </div>
 </template>

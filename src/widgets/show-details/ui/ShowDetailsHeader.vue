@@ -75,6 +75,7 @@ const status = computed(() =>
 .show-header {
   display: grid;
   gap: 1.25rem;
+  color: var(--color-text);
 }
 
 .show-header__poster {
@@ -82,7 +83,7 @@ const status = computed(() =>
   max-width: 12rem;
   height: auto;
   border-radius: 0.75rem;
-  background: #e2e8f0;
+  background: var(--color-surface-muted);
 }
 
 .show-header__title {
@@ -95,7 +96,7 @@ const status = computed(() =>
   flex-wrap: wrap;
   gap: 0.75rem;
   margin: 0.5rem 0;
-  color: #475569;
+  color: var(--color-muted);
 }
 
 .show-header__genres {
@@ -110,8 +111,8 @@ const status = computed(() =>
 .show-header__genres li {
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
   font-size: 0.8rem;
 }
 
@@ -122,7 +123,7 @@ const status = computed(() =>
 }
 
 .show-header__summary--empty {
-  color: #5b6477;
+  color: var(--color-muted);
 }
 
 @media (min-width: 40rem) {

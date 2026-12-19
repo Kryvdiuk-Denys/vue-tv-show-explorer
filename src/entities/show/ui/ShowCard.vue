@@ -57,9 +57,10 @@ defineEmits<{
   gap: 1rem;
   min-height: 10rem;
   overflow: hidden;
-  border: 1px solid #e1e6ef;
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .show-card__image {
@@ -67,7 +68,7 @@ defineEmits<{
   height: 100%;
   min-height: 10rem;
   object-fit: cover;
-  background: #e2e8f0;
+  background: var(--color-surface-muted);
 }
 
 .show-card__content {
@@ -86,7 +87,7 @@ defineEmits<{
   display: flex;
   gap: 0.75rem;
   margin: 0.45rem 0;
-  color: #475569;
+  color: var(--color-muted);
   font-size: 0.9rem;
 }
 
@@ -102,8 +103,8 @@ defineEmits<{
 .show-card__genres li {
   padding: 0.15rem 0.45rem;
   border-radius: 999px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--color-surface-muted);
+  color: var(--color-primary);
   font-size: 0.75rem;
 }
 
@@ -112,9 +113,18 @@ defineEmits<{
   padding: 0.45rem 0.7rem;
   border: 0;
   border-radius: 0.4rem;
-  background: #1d4ed8;
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   cursor: pointer;
   font: inherit;
+}
+
+.show-card__button:hover {
+  opacity: 0.92;
+}
+
+.show-card__button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 </style>

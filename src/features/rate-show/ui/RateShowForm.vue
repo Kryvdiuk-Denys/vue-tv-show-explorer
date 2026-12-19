@@ -62,14 +62,8 @@ const submitLabel = computed(() => {
 </script>
 
 <template>
-  <section
-    class="rate-form"
-    aria-labelledby="rate-form-title"
-  >
-    <h2
-      id="rate-form-title"
-      class="rate-form__title"
-    >
+  <section class="rate-form" aria-labelledby="rate-form-title">
+    <h2 id="rate-form-title" class="rate-form__title">
       {{ title }}
     </h2>
     <SectionState
@@ -79,21 +73,9 @@ const submitLabel = computed(() => {
       :detail="loadError?.message"
       @retry="retryLoad"
     >
-      <form
-        class="rate-form__form"
-        novalidate
-        @submit.prevent="onSubmit"
-      >
-        <fieldset
-          class="rate-form__fieldset"
-          :disabled="isBusy"
-        >
-          <FormField
-            label="Оцінка"
-            name="score"
-            :error="errors.score"
-            required
-          >
+      <form class="rate-form__form" novalidate @submit.prevent="onSubmit">
+        <fieldset class="rate-form__fieldset" :disabled="isBusy">
+          <FormField label="Оцінка" name="score" :error="errors.score" required>
             <template #default="{ labelledby, describedby, invalid }">
               <RatingStars
                 v-model="score"
@@ -132,11 +114,7 @@ const submitLabel = computed(() => {
             :disabled="isBusy"
             :aria-busy="isSaving"
           >
-            <span
-              v-if="isSaving"
-              class="rate-form__spinner"
-              aria-hidden="true"
-            />
+            <span v-if="isSaving" class="rate-form__spinner" aria-hidden="true" />
             {{ submitLabel }}
           </button>
           <button
@@ -147,40 +125,20 @@ const submitLabel = computed(() => {
             :aria-busy="isRemoving"
             @click="onRemove"
           >
-            <span
-              v-if="isRemoving"
-              class="rate-form__spinner"
-              aria-hidden="true"
-            />
+            <span v-if="isRemoving" class="rate-form__spinner" aria-hidden="true" />
             {{ isRemoving ? 'Видалення…' : 'Видалити рецензію' }}
           </button>
         </div>
 
-        <div
-          v-if="saveError"
-          class="rate-form__message rate-form__message--error"
-          role="alert"
-        >
+        <div v-if="saveError" class="rate-form__message rate-form__message--error" role="alert">
           <p>Не вдалося зберегти рецензію: {{ saveError.message }}</p>
-          <button
-            class="rate-form__button"
-            type="button"
-            @click="retrySave"
-          >
+          <button class="rate-form__button" type="button" @click="retrySave">
             Спробувати ще раз
           </button>
         </div>
-        <div
-          v-if="removeError"
-          class="rate-form__message rate-form__message--error"
-          role="alert"
-        >
+        <div v-if="removeError" class="rate-form__message rate-form__message--error" role="alert">
           <p>Не вдалося видалити рецензію: {{ removeError.message }}</p>
-          <button
-            class="rate-form__button"
-            type="button"
-            @click="retryRemove"
-          >
+          <button class="rate-form__button" type="button" @click="retryRemove">
             Спробувати ще раз
           </button>
         </div>
@@ -190,9 +148,7 @@ const submitLabel = computed(() => {
           role="status"
         >
           Рецензію збережено.
-          <RouterLink to="/ratings">
-            Усі мої рецензії
-          </RouterLink>
+          <RouterLink to="/ratings"> Усі мої рецензії </RouterLink>
         </p>
         <p
           v-if="removeSucceeded"
@@ -209,6 +165,7 @@ const submitLabel = computed(() => {
 <style scoped>
 .rate-form {
   margin-top: 2rem;
+  color: var(--color-text);
 }
 
 .rate-form__title {
@@ -233,16 +190,16 @@ const submitLabel = computed(() => {
 .rate-form__textarea {
   width: 100%;
   padding: 0.625rem 0.75rem;
-  border: 1px solid #c8d0de;
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  color: inherit;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-surface);
   font: inherit;
   resize: vertical;
 }
 
 .rate-form__textarea[aria-invalid='true'] {
-  border-color: #b42318;
+  border-color: var(--color-danger);
 }
 
 .rate-form__actions {
@@ -256,23 +213,36 @@ const submitLabel = computed(() => {
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem 1.25rem;
-  border: 1px solid #c8d0de;
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
-  color: inherit;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-surface);
   font: inherit;
   cursor: pointer;
 }
 
+.rate-form__button:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
 .rate-form__button--primary {
-  border-color: #1d4ed8;
-  color: #fff;
-  background: #2563eb;
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.rate-form__button--primary:hover:not(:disabled) {
+  opacity: 0.92;
 }
 
 .rate-form__button--danger {
-  border-color: #b42318;
-  color: #b42318;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background: transparent;
+}
+
+.rate-form__button--danger:hover:not(:disabled) {
+  background: var(--color-danger-surface);
 }
 
 .rate-form__button:disabled {
@@ -282,7 +252,7 @@ const submitLabel = computed(() => {
 
 .rate-form__button:focus-visible,
 .rate-form__textarea:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -297,8 +267,9 @@ const submitLabel = computed(() => {
 }
 
 .rate-form__message--error {
-  color: #912018;
-  background: #fef3f2;
+  color: var(--color-danger);
+  background: var(--color-danger-surface);
+  border: 1px solid var(--color-danger);
 }
 
 .rate-form__message--success {
@@ -309,7 +280,7 @@ const submitLabel = computed(() => {
 .rate-form__spinner {
   width: 1rem;
   height: 1rem;
-  border: 2px solid rgb(255 255 255 / 50%);
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
   border-top-color: currentcolor;
   border-radius: 50%;
   animation: rate-form-spin 0.8s linear infinite;
