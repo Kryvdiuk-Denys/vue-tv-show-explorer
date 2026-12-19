@@ -10,7 +10,6 @@ const isMenuOpen = ref(false);
 
 const navigation = [
   { name: 'shows', label: 'Серіали' },
-  { name: 'watchlist', label: 'Мій список' },
   { name: 'ratings', label: 'Мої оцінки' },
   { name: 'about', label: 'Про проєкт' },
 ] as const;
@@ -39,7 +38,10 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
         :to="{ name: 'shows' }"
         aria-label="TV Explorer — серіали"
       >
-        <span class="app-header__brand-mark" aria-hidden="true">TV</span>
+        <span
+          class="app-header__brand-mark"
+          aria-hidden="true"
+        >TV</span>
         <span class="app-header__brand-copy">
           <span class="app-header__brand-name">TV Explorer</span>
           <span class="app-header__brand-caption">Знайди свою наступну історію</span>
@@ -54,7 +56,10 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
         :aria-label="isMenuOpen ? 'Закрити меню' : 'Відкрити меню'"
         @click="isMenuOpen = !isMenuOpen"
       >
-        <span class="app-header__menu-icon" :class="{ 'app-header__menu-icon--open': isMenuOpen }">
+        <span
+          class="app-header__menu-icon"
+          :class="{ 'app-header__menu-icon--open': isMenuOpen }"
+        >
           <span />
           <span />
           <span />
@@ -116,7 +121,13 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
             fill="none"
             aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7" />
+            <circle
+              cx="12"
+              cy="12"
+              r="4"
+              stroke="currentColor"
+              stroke-width="1.7"
+            />
             <path
               d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2m16.22-6.72-1.42 1.42M6.7 17.3l-1.42 1.42m13.44 0-1.42-1.42M6.7 6.7 5.28 5.28"
               stroke="currentColor"
@@ -181,13 +192,13 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
   width: 2.65rem;
   height: 2.65rem;
   place-items: center;
-  border-radius: 0.85rem;
-  background: linear-gradient(145deg, #2563eb, #7c3aed);
+  border-radius: 0.65rem;
+  background: var(--color-primary);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  box-shadow: 0 0.35rem 0.8rem rgb(37 99 235 / 25%);
+  box-shadow: none;
 }
 
 .app-header__brand-copy {
@@ -232,8 +243,8 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
 }
 
 .app-header__link--active {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: #f7ebe5;
+  color: var(--color-primary);
 }
 
 .app-header__actions {
@@ -267,7 +278,7 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
 
 .app-header__watchlist:hover,
 .app-header__theme-button:hover {
-  border-color: #93c5fd;
+  border-color: var(--color-primary);
   background: var(--color-page);
 }
 
@@ -277,9 +288,9 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
 }
 
 .app-header__watchlist--active {
-  border-color: #93c5fd;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-color: var(--color-primary);
+  background: #f7ebe5;
+  color: var(--color-primary);
 }
 
 .app-header__watchlist-icon,
@@ -308,9 +319,9 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
 
 :global(:root[data-theme='dark']) .app-header__link--active,
 :global(:root[data-theme='dark']) .app-header__watchlist--active {
-  border-color: #1e3a5f;
-  background: #1e3a5f;
-  color: #bfdbfe;
+  border-color: #5b332a;
+  background: #382720;
+  color: #f2b09a;
 }
 
 @media (max-width: 860px) {
