@@ -289,6 +289,7 @@ async function removeEntry(showId: number): Promise<void> {
 .watchlist__remove:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
 
 .watchlist__spinner {
   display: inline-block;
