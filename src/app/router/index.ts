@@ -1,5 +1,5 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import type { RouterHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
+import type { RouterHistory } from 'vue-router';
 
 export function createAppRouter(
   history: RouterHistory = createWebHistory(import.meta.env.BASE_URL),
@@ -21,8 +21,8 @@ export function createAppRouter(
         name: 'show-details',
         component: () => import('@/pages/show-details/ShowDetailsPage.vue'),
         beforeEnter: (to) => {
-          const id = Number(to.params.id)
-          return Number.isSafeInteger(id) && id > 0 ? true : { name: 'not-found', replace: true }
+          const id = Number(to.params.id);
+          return Number.isSafeInteger(id) && id > 0 ? true : { name: 'not-found', replace: true };
         },
       },
       {
@@ -50,8 +50,12 @@ export function createAppRouter(
         component: () => import('@/pages/ratings/RatingsPage.vue'),
       },
     ],
-    scrollBehavior: () => ({ top: 0 }),
-  })
+    scrollBehavior(to, from, savedPosition) {
+      if (savedPosition) return savedPosition;
+      if (to.path === from.path) return false;
+      return { top: 0 };
+    },
+  });
 }
 
-export const router = createAppRouter()
+export const router = createAppRouter();

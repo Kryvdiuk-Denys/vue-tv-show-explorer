@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils";
+import PrimeVue from "primevue/config";
 import { describe, expect, it } from "vitest";
 
 import WatchlistForm from "./WatchlistForm.vue";
@@ -14,6 +15,7 @@ describe("WatchlistForm", () => {
         pendingLabel: "Додавання…",
         cancelLabel: "Скасувати",
       },
+      global: { plugins: [PrimeVue] },
     });
 
     expect(wrapper.get("form").attributes("aria-busy")).toBe("true");

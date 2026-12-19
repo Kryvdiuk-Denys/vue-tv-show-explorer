@@ -1,5 +1,6 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
 import ShowCard from './ShowCard.vue';
 import type { Show } from '../model/show';
@@ -16,27 +17,49 @@ const show: Show = {
 };
 
 describe('ShowCard', () => {
-  it('renders show details and emits the selected show id', async () => {
-    const wrapper = mount(ShowCard, { props: { show } });
+  async function mountCard(cardShow = show) {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/',
+          component: { template: '<div />' },
+        },
+        {
+          path: '/shows/:id',
+          name: 'show-details',
+          component: { template: '<div />' },
+        },
+      ],
+    });
+    await router.push('/');
+    await router.isReady();
+    const wrapper = mount(ShowCard, {
+      props: { show: cardShow },
+      global: { plugins: [router] },
+    });
+    return { wrapper, router };
+  }
+
+  it('makes the poster card link to details and keeps the bookmark independent', async () => {
+    const { wrapper, router } = await mountCard();
 
     expect(wrapper.get('h2').text()).toBe('Sample Series');
     expect(wrapper.get('img').attributes('src')).toBe(show.image);
     expect(wrapper.text()).toContain('2021');
     expect(wrapper.text()).toContain('8.2');
     expect(wrapper.text()).toContain('Drama');
-    expect(wrapper.text()).toContain('Mystery');
 
-    await wrapper.get('button').trigger('click');
+    await wrapper.get('.show-card__link').trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/shows/7');
 
-    expect(wrapper.emitted('select')).toEqual([[7]]);
+    await wrapper.get('.show-card__bookmark').trigger('click');
+    expect(wrapper.emitted('bookmark')).toEqual([[7]]);
   });
 
-  it('omits unavailable poster and rating', () => {
-    const wrapper = mount(ShowCard, {
-      props: {
-        show: { ...show, image: null, rating: null },
-      },
-    });
+  it('omits unavailable poster and rating', async () => {
+    const { wrapper } = await mountCard({ ...show, image: null, rating: null });
 
     expect(wrapper.find('img').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('★');

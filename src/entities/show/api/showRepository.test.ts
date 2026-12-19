@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getJson } from '@/shared/api';
 
-import { getShows, searchShows } from './showRepository';
+import { getAllShows, getShows, searchShows } from './showRepository';
 
 vi.mock('@/shared/api', () => ({ getJson: vi.fn() }));
 
@@ -71,5 +71,61 @@ describe('showRepository', () => {
 
     expect(getJson).toHaveBeenCalledWith('/search/shows?q=the%20office%20%26%20co', undefined);
     expect(results[0]).toMatchObject({ id: 42, name: 'The Example', rating: 8.4 });
+  });
+
+  it('does not start catalog requests for an already-aborted signal', async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(getAllShows(controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(getJson).not.toHaveBeenCalled();
+  });
+
+  it('serializes catalog loads and caches the completed multi-page catalog', async () => {
+    const controller = new AbortController();
+    let resolveFirstPage!: (shows: (typeof showDto)[]) => void;
+    const firstPage = new Promise<(typeof showDto)[]>((resolve) => {
+      resolveFirstPage = resolve;
+    });
+    const makePage = (firstId: number) =>
+      Array.from({ length: 240 }, (_, index) => ({
+        ...showDto,
+        id: firstId + index,
+        name: `Show ${firstId + index}`,
+      }));
+
+    vi.useFakeTimers();
+    vi.mocked(getJson).mockReturnValueOnce(firstPage);
+    for (let page = 0; page < 5; page += 1) {
+      vi.mocked(getJson).mockResolvedValueOnce(makePage(page * 240 + 1));
+    }
+    const progress: number[] = [];
+
+    try {
+      const abandonedRequest = getAllShows(controller.signal);
+      await Promise.resolve();
+      const request = getAllShows(undefined, (loadedCount) => progress.push(loadedCount));
+      controller.abort();
+      resolveFirstPage([showDto]);
+      await expect(abandonedRequest).rejects.toMatchObject({ name: 'AbortError' });
+      await vi.runAllTimersAsync();
+      const loadedCatalog = await request;
+
+      expect(loadedCatalog).toHaveLength(1000);
+      expect(loadedCatalog[0]).toMatchObject({ id: 1, name: 'Show 1' });
+      expect(loadedCatalog[999]).toMatchObject({ id: 1000, name: 'Show 1000' });
+      expect(progress).toEqual([0, 240, 480, 720, 960, 1000]);
+      expect(getJson).toHaveBeenNthCalledWith(1, '/shows?page=0', controller.signal);
+      expect(getJson).toHaveBeenNthCalledWith(2, '/shows?page=0', undefined);
+      expect(getJson).toHaveBeenNthCalledWith(3, '/shows?page=1', undefined);
+      expect(getJson).toHaveBeenNthCalledWith(4, '/shows?page=2', undefined);
+      expect(getJson).toHaveBeenNthCalledWith(5, '/shows?page=3', undefined);
+      expect(getJson).toHaveBeenNthCalledWith(6, '/shows?page=4', undefined);
+
+      await expect(getAllShows()).resolves.toHaveLength(1000);
+      expect(getJson).toHaveBeenCalledTimes(6);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
