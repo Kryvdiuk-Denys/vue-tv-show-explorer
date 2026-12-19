@@ -1,9 +1,14 @@
 <script setup lang="ts">
-defineProps<{
+withDefaults(defineProps<{
   page: number;
   hasNextPage: boolean;
+  totalPages?: number;
   disabled?: boolean;
-}>();
+  label?: string;
+}>(), {
+  totalPages: 0,
+  label: 'Сторінки каталогу',
+});
 
 defineEmits<{
   'page-change': [page: number];
@@ -13,7 +18,7 @@ defineEmits<{
 <template>
   <nav
     class="pagination"
-    aria-label="Сторінки каталогу"
+    :aria-label="label"
   >
     <button
       type="button"
@@ -22,7 +27,12 @@ defineEmits<{
     >
       Попередня
     </button>
-    <span>Сторінка {{ page }}</span>
+    <span>
+      Сторінка {{ page }}
+      <template v-if="totalPages">
+        з {{ totalPages }}
+      </template>
+    </span>
     <button
       type="button"
       :disabled="disabled || !hasNextPage"
