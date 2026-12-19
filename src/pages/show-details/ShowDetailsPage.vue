@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
 import { useShowDetails } from '@/entities/show';
+import { RateShowForm } from '@/features/rate-show';
 import { SectionState, type SectionStatus } from '@/shared/ui/section-state';
 import { ShowCastSection, ShowDetailsHeader, ShowEpisodesSection } from '@/widgets/show-details';
 
@@ -52,6 +53,10 @@ const status = computed<SectionStatus>(() => {
     <template v-if="!isNotFound">
       <ShowCastSection :show-id="showId" />
       <ShowEpisodesSection :show-id="showId" />
+      <RateShowForm
+        :key="showId"
+        :show-id="showId"
+      />
     </template>
   </section>
 </template>
