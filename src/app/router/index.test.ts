@@ -16,7 +16,7 @@ describe('app router', () => {
     const pageRoutes = appRouter.getRoutes().filter((route) => route.name);
 
     expect(new Set(pageRoutes.map((route) => route.name))).toEqual(
-      new Set(['not-found', 'about', 'ratings', 'watchlist', 'show-details', 'shows']),
+      new Set(['not-found', 'ratings', 'watchlist', 'show-details', 'shows']),
     );
     expect(pageRoutes.every((route) => typeof route.components?.default === 'function')).toBe(true);
   });
@@ -59,6 +59,7 @@ describe('app router', () => {
     '/shows/not-a-number',
     '/unknown',
     '/settings',
+    '/about',
   ])('redirects invalid path "%s" to the 404 page', async (path) => {
     const appRouter = createAppRouter(createMemoryHistory());
 

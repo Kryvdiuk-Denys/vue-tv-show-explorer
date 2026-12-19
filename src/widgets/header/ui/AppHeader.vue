@@ -11,7 +11,6 @@ const isMenuOpen = ref(false);
 const navigation = [
   { name: 'shows', label: 'Серіали' },
   { name: 'ratings', label: 'Мої оцінки' },
-  { name: 'about', label: 'Про проєкт' },
 ] as const;
 
 watch(

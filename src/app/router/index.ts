@@ -31,11 +31,6 @@ export function createAppRouter(
         component: () => import('@/pages/watchlist/WatchlistPage.vue'),
       },
       {
-        path: '/about',
-        name: 'about',
-        component: () => import('@/pages/about/AboutPage.vue'),
-      },
-      {
         path: '/404',
         name: 'not-found',
         component: () => import('@/pages/not-found/NotFoundPage.vue'),
