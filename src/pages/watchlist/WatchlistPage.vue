@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 
 import { WatchlistForm } from "@/features/toggle-watchlist";
 import { useWatchlist, WATCHLIST_STATUS_LABELS } from "@/entities/watchlist";
 import type { WatchlistEntryInput } from "@/entities/watchlist";
+import { paginateItems } from "@/shared/lib";
+import { ShowPagination } from "@/shared/ui";
 
+const WATCHLIST_PAGE_SIZE = 10;
 const watchlist = useWatchlist();
+const page = ref(1);
 const itemErrors = ref<Record<number, string>>({});
+const watchlistPagination = computed(() =>
+  paginateItems(watchlist.entries, page.value, WATCHLIST_PAGE_SIZE),
+);
 
 async function updateEntry(showId: number, input: WatchlistEntryInput): Promise<void> {
   itemErrors.value[showId] = "";
@@ -29,6 +36,17 @@ async function removeEntry(showId: number): Promise<void> {
     itemErrors.value[showId] =
       cause instanceof Error ? cause.message : "Не вдалося видалити серіал.";
   }
+}
+
+watch(
+  () => watchlistPagination.value.page,
+  (normalizedPage) => {
+    page.value = normalizedPage;
+  },
+);
+
+function changePage(nextPage: number): void {
+  page.value = nextPage;
 }
 </script>
 
@@ -76,7 +94,7 @@ async function removeEntry(showId: number): Promise<void> {
       class="watchlist__list"
     >
       <li
-        v-for="entry in watchlist.entries"
+        v-for="entry in watchlistPagination.items"
         :key="entry.show.id"
         class="watchlist__item"
       >
@@ -165,6 +183,14 @@ async function removeEntry(showId: number): Promise<void> {
         </div>
       </li>
     </TransitionGroup>
+    <ShowPagination
+      v-if="watchlistPagination.totalPages > 1"
+      :page="watchlistPagination.page"
+      :total-pages="watchlistPagination.totalPages"
+      :has-next-page="watchlistPagination.hasNextPage"
+      label="Сторінки watchlist"
+      @page-change="changePage"
+    />
   </section>
 </template>
 
