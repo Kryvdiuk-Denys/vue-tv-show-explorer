@@ -164,6 +164,20 @@ describe('ShowCatalog', () => {
     wrapper.unmount();
   });
 
+  it('opens the Watchlist dialog from the featured carousel action', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(shows);
+    const { wrapper } = await mountCatalog();
+    await flushPromises();
+
+    const watchlistButton = wrapper.get('.catalog__feature-actions button');
+    expect(watchlistButton.text()).toContain('До Watchlist');
+    await watchlistButton.trigger('click');
+
+    expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain('Beta');
+    expect(document.body.querySelector('[role="dialog"] select')).not.toBeNull();
+    wrapper.unmount();
+  });
+
   it('combines status and minimum-rating filters from the URL', async () => {
     vi.mocked(getAllShows).mockResolvedValue(shows);
     const { wrapper } = await mountCatalog('/shows?status=Running&minRating=8');

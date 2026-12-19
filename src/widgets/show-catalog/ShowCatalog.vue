@@ -4,7 +4,7 @@ import Button from 'primevue/button';
 import { RouterLink } from 'vue-router';
 
 import { SearchBar, useDebouncedSearch } from '@/features/search-shows';
-import { WatchlistEntryModal } from '@/features/toggle-watchlist';
+import { WatchlistEntryModal, WatchlistToggle } from '@/features/toggle-watchlist';
 import { getAllShows, searchShows, ShowCard, type Show } from '@/entities/show';
 import { useWatchlist } from '@/entities/watchlist';
 import type { WatchlistEntryInput } from '@/entities/watchlist';
@@ -415,13 +415,19 @@ function retry() {
             {{ featuredShow.genres.slice(0, 3).join(' · ') || 'Серіал для перегляду сьогодні' }}
             <span v-if="featuredShow.status"> · {{ featuredShow.status }}</span>
           </p>
-          <RouterLink
-            class="catalog__feature-link"
-            :to="{ name: 'show-details', params: { id: featuredShow.id } }"
-          >
-            До серіалу
-            <span aria-hidden="true">→</span>
-          </RouterLink>
+          <div class="catalog__feature-actions">
+            <RouterLink
+              class="catalog__feature-link"
+              :to="{ name: 'show-details', params: { id: featuredShow.id } }"
+            >
+              До серіалу
+              <span aria-hidden="true">→</span>
+            </RouterLink>
+            <WatchlistToggle
+              :show="featuredShow"
+              variant="feature"
+            />
+          </div>
         </div>
 
         <div
@@ -1017,6 +1023,13 @@ function retry() {
   color: #56616b;
   font-size: 0.95rem;
   line-height: 1.5;
+}
+
+.catalog__feature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .catalog__feature-link {

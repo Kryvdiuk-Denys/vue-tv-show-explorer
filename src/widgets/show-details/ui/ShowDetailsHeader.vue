@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 
 import type { Show } from '@/entities/show';
+import { WatchlistToggle } from '@/features/toggle-watchlist';
 import { toHttpsUrl } from '@/shared/lib/https-url';
 import { stripHtml } from '@/shared/lib/strip-html';
 
@@ -35,9 +36,12 @@ const status = computed(() =>
       height="295"
     >
     <div class="show-header__info">
-      <h1 class="show-header__title">
-        {{ show.name }}
-      </h1>
+      <div class="show-header__title-row">
+        <h1 class="show-header__title">
+          {{ show.name }}
+        </h1>
+        <WatchlistToggle :show="show" />
+      </div>
       <p class="show-header__meta">
         <span v-if="year">{{ year }}</span>
         <span v-if="status">{{ status }}</span>
@@ -89,6 +93,14 @@ const status = computed(() =>
 .show-header__title {
   margin: 0;
   font-size: 1.75rem;
+}
+
+.show-header__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.65rem;
 }
 
 .show-header__meta {
