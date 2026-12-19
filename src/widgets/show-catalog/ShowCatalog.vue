@@ -205,6 +205,11 @@ function moveFeatured(direction: -1 | 1) {
   featuredIndex.value = (featuredIndex.value + direction + count) % count;
 }
 
+function selectFeaturedShow(showId: number) {
+  const index = recommendedShows.value.findIndex((show) => show.id === showId);
+  if (index >= 0) featuredIndex.value = index;
+}
+
 function updateSort(value: string) {
   const [sort, order] = value.split('-');
   void setQuery({ sort, order, page: 1 });
@@ -337,13 +342,15 @@ function retry() {
           role="group"
           aria-label="Обрати серіал"
         >
-          <RouterLink
+          <button
             v-for="show in featuredSidebarShows"
             :key="show.id"
             class="catalog__showcase-pick"
             :class="{ 'catalog__showcase-pick--active': featuredShow?.id === show.id }"
-            :to="{ name: 'show-details', params: { id: show.id } }"
-            :aria-label="`Відкрити серіал ${show.name}`"
+            type="button"
+            :aria-pressed="featuredShow?.id === show.id"
+            :aria-label="`Показати серіал ${show.name} у каруселі`"
+            @click="selectFeaturedShow(show.id)"
           >
             <img
               v-if="show.image"
@@ -370,13 +377,12 @@ function retry() {
               class="catalog__showcase-pick-arrow"
               aria-hidden="true"
             >↗</span>
-          </RouterLink>
+          </button>
         </div>
         <p class="catalog__showcase-sidebar-note">
           Відкрий серіал, щоб переглянути подробиці
         </p>
       </aside>
-
       <article
         v-if="featuredShow"
         class="catalog__feature"
@@ -970,12 +976,11 @@ function retry() {
   background:
     linear-gradient(
       90deg,
-      rgb(255 255 255 / 96%) 0%,
-      rgb(255 255 255 / 75%) 38%,
-      rgb(255 255 255 / 50%) 68%,
-      rgb(255 255 255 / 5%) 100%
+      rgb(10 15 20 / 88%) 0%,
+      rgb(10 15 20 / 64%) 38%,
+      rgb(10 15 20 / 8%) 100%
     ),
-    linear-gradient(0deg, rgb(255 255 255 / 62%) 0%, transparent 58%);
+    linear-gradient(0deg, rgb(10 15 20 / 82%) 0%, transparent 58%);
 }
 
 .catalog__feature-content {
@@ -987,7 +992,7 @@ function retry() {
 
 .catalog__feature-kicker {
   margin: 0 0 0.85rem;
-  color: var(--showcase-accent);
+  color: #ff987f;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -1026,6 +1031,7 @@ function retry() {
 
 .catalog__feature-content h2 {
   margin: 0;
+  color: #fff;
   font-family: var(--font-display);
   font-size: clamp(2.4rem, 5vw, 4.7rem);
   font-weight: 850;
@@ -1037,7 +1043,7 @@ function retry() {
 .catalog__feature-copy {
   max-width: 34rem;
   margin: 0.9rem 0 1.35rem;
-  color: #56616b;
+  color: rgb(255 255 255 / 82%);
   font-size: 0.95rem;
   line-height: 1.5;
 }
@@ -1092,7 +1098,7 @@ function retry() {
 .catalog__feature-position {
   min-width: 3.5rem;
   margin-right: 0.25rem;
-  color: var(--color-text);
+  color: #fff;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -1205,17 +1211,6 @@ function retry() {
 
 .catalog__showcase--dark .catalog__feature-placeholder {
   color: rgb(255 255 255 / 22%);
-}
-
-.catalog__showcase--dark .catalog__feature-shade {
-  background:
-    linear-gradient(
-      90deg,
-      rgb(10 15 20 / 88%) 0%,
-      rgb(10 15 20 / 64%) 38%,
-      rgb(10 15 20 / 8%) 100%
-    ),
-    linear-gradient(0deg, rgb(10 15 20 / 82%) 0%, transparent 58%);
 }
 
 .catalog__showcase--dark .catalog__feature-kicker {

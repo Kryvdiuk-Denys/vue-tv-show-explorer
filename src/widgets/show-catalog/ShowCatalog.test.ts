@@ -159,7 +159,7 @@ describe('ShowCatalog', () => {
 
     expect(wrapper.get('#feature-title').text()).toBe('Beta');
     expect(wrapper.findAll('.catalog__showcase-pick')).toHaveLength(3);
-    expect(wrapper.get('.catalog__showcase-pick').attributes('href')).toBe('/shows/2');
+    expect(wrapper.get('.catalog__showcase-pick').attributes('aria-pressed')).toBe('true');
 
     await wrapper.get('[aria-label="Наступний серіал"]').trigger('click');
     expect(wrapper.get('#feature-title').text()).toBe('Gamma');
@@ -169,6 +169,22 @@ describe('ShowCatalog', () => {
     await flushPromises();
 
     expect(wrapper.findAll('.show-card__title').map((title) => title.text())).toEqual(['Beta']);
+    wrapper.unmount();
+  });
+
+  it('switches the featured show when selecting a left-side recommendation', async () => {
+    vi.mocked(getAllShows).mockResolvedValue(shows);
+    const { wrapper, router } = await mountCatalog();
+    await flushPromises();
+
+    const gammaPick = wrapper
+      .findAll('.catalog__showcase-pick')
+      .find((pick) => pick.text().includes('Gamma'))!;
+    await gammaPick.trigger('click');
+
+    expect(wrapper.get('#feature-title').text()).toBe('Gamma');
+    expect(gammaPick.attributes('aria-pressed')).toBe('true');
+    expect(router.currentRoute.value.path).toBe('/shows');
     wrapper.unmount();
   });
 
