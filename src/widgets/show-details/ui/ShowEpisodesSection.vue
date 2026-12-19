@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { formatAirDate, useShowEpisodes } from '@/entities/episode';
+import { paginateItems } from '@/shared/lib';
+import { ShowPagination } from '@/shared/ui';
 import { SectionState, type SectionStatus } from '@/shared/ui/section-state';
+
+const EPISODES_PER_PAGE = 10;
 
 const props = defineProps<{
   showId: number;
@@ -10,6 +14,10 @@ const props = defineProps<{
 
 const { seasons, selectedSeason, visibleEpisodes, isLoading, isError, isEmpty, error, retry } =
   useShowEpisodes(() => props.showId);
+const page = ref(1);
+const episodePagination = computed(() =>
+  paginateItems(visibleEpisodes.value, page.value, EPISODES_PER_PAGE),
+);
 
 const status = computed<SectionStatus>(() => {
   if (isLoading.value) {
@@ -22,6 +30,21 @@ const status = computed<SectionStatus>(() => {
 
   return isEmpty.value ? 'empty' : 'success';
 });
+
+watch([selectedSeason, () => props.showId], () => {
+  page.value = 1;
+});
+
+watch(
+  () => episodePagination.value.page,
+  (normalizedPage) => {
+    page.value = normalizedPage;
+  },
+);
+
+function changePage(nextPage: number): void {
+  page.value = nextPage;
+}
 </script>
 
 <template>
@@ -66,7 +89,7 @@ const status = computed<SectionStatus>(() => {
       </div>
       <ol class="episodes-section__list">
         <li
-          v-for="episode in visibleEpisodes"
+          v-for="episode in episodePagination.items"
           :key="episode.id"
           class="episode"
         >
@@ -97,6 +120,14 @@ const status = computed<SectionStatus>(() => {
           </p>
         </li>
       </ol>
+      <ShowPagination
+        v-if="episodePagination.totalPages > 1"
+        :page="episodePagination.page"
+        :total-pages="episodePagination.totalPages"
+        :has-next-page="episodePagination.hasNextPage"
+        label="Сторінки епізодів"
+        @page-change="changePage"
+      />
     </SectionState>
   </section>
 </template>

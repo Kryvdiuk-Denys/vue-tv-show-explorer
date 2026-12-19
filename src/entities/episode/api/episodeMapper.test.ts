@@ -22,7 +22,7 @@ describe('episodeMapper', () => {
       name: 'Pilot',
       season: 1,
       number: 1,
-      code: 'S01E01',
+      code: 'Серія 1',
       airDate: '2013-06-24',
       runtime: 60,
       rating: 7.9,
