@@ -3,6 +3,7 @@ import { storedWatchlistSchema } from '../model/watchlistSchema';
 import type { WatchlistEntry } from '../model/types';
 
 const STORAGE_KEY = 'vue-tv-show-explorer:watchlist';
+export const WATCHLIST_MUTATION_DELAY_MS = 300;
 
 export interface WatchlistStorage {
   getItem(key: string): string | null;
@@ -11,10 +12,17 @@ export interface WatchlistStorage {
 
 export interface WatchlistRepository {
   getAll(): WatchlistEntry[];
-  saveAll(entries: readonly WatchlistEntry[]): void;
+  saveAll(entries: readonly WatchlistEntry[]): Promise<void>;
 }
 
-export function createWatchlistRepository(storage: WatchlistStorage): WatchlistRepository {
+function delay(ms: number): Promise<void> {
+  return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+}
+
+export function createWatchlistRepository(
+  storage: WatchlistStorage,
+  mutationDelayMs = WATCHLIST_MUTATION_DELAY_MS,
+): WatchlistRepository {
   return {
     getAll() {
       const raw = storage.getItem(STORAGE_KEY);
@@ -38,7 +46,7 @@ export function createWatchlistRepository(storage: WatchlistStorage): WatchlistR
       return result.data.map(mapWatchlistDtoToEntry);
     },
 
-    saveAll(entries) {
+    async saveAll(entries) {
       const dtos = entries.map(mapWatchlistEntryToDto);
       const result = storedWatchlistSchema.safeParse(dtos);
 
@@ -46,6 +54,7 @@ export function createWatchlistRepository(storage: WatchlistStorage): WatchlistR
         throw new Error('Не вдалося зберегти watchlist: дані некоректні.');
       }
 
+      await delay(mutationDelayMs);
       storage.setItem(STORAGE_KEY, JSON.stringify(result.data));
     },
   };
@@ -65,6 +74,6 @@ export const watchlistRepository: WatchlistRepository = {
   },
 
   saveAll(entries) {
-    createWatchlistRepository(getBrowserStorage()).saveAll(entries);
+    return createWatchlistRepository(getBrowserStorage()).saveAll(entries);
   },
 };

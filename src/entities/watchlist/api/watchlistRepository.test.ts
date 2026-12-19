@@ -19,7 +19,7 @@ function createMemoryStorage(): WatchlistStorage {
 
 describe("watchlistRepository", () => {
   it("зберігає й відновлює записи через DTO", () => {
-    const repository = createWatchlistRepository(createMemoryStorage());
+    const repository = createWatchlistRepository(createMemoryStorage(), 0);
     const entries: WatchlistEntry[] = [
       {
         show: {
@@ -32,9 +32,9 @@ describe("watchlistRepository", () => {
       },
     ];
 
-    repository.saveAll(entries);
-
-    expect(repository.getAll()).toEqual(entries);
+    return repository.saveAll(entries).then(() => {
+      expect(repository.getAll()).toEqual(entries);
+    });
   });
 
   it("повідомляє про некоректний JSON у сховищі", () => {
