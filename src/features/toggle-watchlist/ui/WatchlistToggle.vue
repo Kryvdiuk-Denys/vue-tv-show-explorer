@@ -28,6 +28,22 @@ const isAdding = computed(
       watchlist.pendingMutation?.action === "update"),
 );
 
+async function toggleWatchlist(): Promise<void> {
+  localError.value = "";
+
+  if (!entry.value) {
+    isOpen.value = true;
+    return;
+  }
+
+  try {
+    await watchlist.remove(props.show.id);
+  } catch (cause) {
+    localError.value =
+      cause instanceof Error ? cause.message : "Не вдалося видалити серіал з Watchlist.";
+  }
+}
+
 async function saveToWatchlist(input: WatchlistEntryInput): Promise<void> {
   localError.value = "";
 
@@ -62,10 +78,15 @@ async function saveToWatchlist(input: WatchlistEntryInput): Promise<void> {
       type="button"
       :disabled="watchlist.isMutating"
       :aria-pressed="Boolean(entry)"
+      :aria-label="
+        entry
+          ? `Видалити ${show.name} з Watchlist`
+          : `Додати ${show.name} до Watchlist`
+      "
       :severity="entry ? 'success' : 'secondary'"
       :outlined="!entry"
       size="small"
-      @click="isOpen = true"
+      @click="toggleWatchlist"
     >
       <svg
         viewBox="0 0 24 24"
@@ -87,7 +108,7 @@ async function saveToWatchlist(input: WatchlistEntryInput): Promise<void> {
           stroke-linecap="round"
         />
       </svg>
-      {{ entry ? "У Watchlist" : "До Watchlist" }}
+      {{ entry ? "Видалити з Watchlist" : "До Watchlist" }}
     </Button>
 
     <p
