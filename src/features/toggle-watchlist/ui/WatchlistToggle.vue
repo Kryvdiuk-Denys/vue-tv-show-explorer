@@ -18,12 +18,17 @@ const localError = ref("");
 const entry = computed(() =>
   watchlist.entries.find((item) => item.show.id === props.show.id),
 );
+const isAdding = computed(
+  () =>
+    watchlist.pendingMutation?.showId === props.show.id &&
+    watchlist.pendingMutation?.action === "add",
+);
 
-function addToWatchlist(input: WatchlistEntryInput) {
+async function addToWatchlist(input: WatchlistEntryInput): Promise<void> {
   localError.value = "";
 
   try {
-    watchlist.add(
+    await watchlist.add(
       {
         id: props.show.id,
         name: props.show.name,
@@ -58,6 +63,7 @@ function addToWatchlist(input: WatchlistEntryInput) {
         v-if="!isOpen"
         class="watchlist-toggle__button"
         type="button"
+        :disabled="watchlist.isMutating"
         @click="isOpen = true"
       >
         Додати до watchlist
@@ -68,6 +74,9 @@ function addToWatchlist(input: WatchlistEntryInput) {
         initial-status="want-to-watch"
         :initial-watched-at="null"
         submit-label="Додати серіал"
+        pending-label="Додавання…"
+        :pending="isAdding"
+        :disabled="watchlist.isMutating"
         cancel-label="Скасувати"
         @save="addToWatchlist"
         @cancel="isOpen = false"
@@ -117,6 +126,7 @@ function addToWatchlist(input: WatchlistEntryInput) {
 .watchlist-toggle__link:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+
 }
 
 .watchlist-toggle__saved {

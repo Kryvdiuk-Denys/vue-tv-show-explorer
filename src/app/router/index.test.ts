@@ -21,11 +21,19 @@ describe('app router', () => {
       'watchlist',
       'show-details',
       'shows',
-      'home',
     ]))
     expect(
       pageRoutes.every((route) => typeof route.components?.default === 'function'),
     ).toBe(true)
+  })
+
+  it('redirects the root URL to the shows catalog', async () => {
+    const appRouter = createAppRouter(createMemoryHistory())
+
+    await appRouter.push('/')
+
+    expect(appRouter.currentRoute.value.name).toBe('shows')
+    expect(appRouter.currentRoute.value.path).toBe('/shows')
   })
 
   it('accepts a positive numeric show id', async () => {

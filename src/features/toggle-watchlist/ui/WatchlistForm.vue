@@ -17,9 +17,15 @@ const props = withDefaults(
     initialWatchedAt: string | null;
     submitLabel: string;
     cancelLabel?: string;
+    pending?: boolean;
+    disabled?: boolean;
+    pendingLabel?: string;
   }>(),
   {
     cancelLabel: "",
+    pending: false,
+    disabled: false,
+    pendingLabel: "Збереження…",
   },
 );
 
@@ -68,6 +74,7 @@ function submit() {
 <template>
   <form 
     class="watchlist-form" 
+    :aria-busy="pending"
     @submit.prevent="submit"
   >
     <label class="watchlist-form__field">
@@ -75,6 +82,7 @@ function submit() {
       <select 
         v-model="status"
         required 
+        :disabled="pending || disabled"
         :aria-invalid="Boolean(statusError)"
       >
         <option 
@@ -99,6 +107,7 @@ function submit() {
       <input 
         v-model="watchedAt" 
         type="date" 
+        :disabled="pending || disabled"
         :aria-invalid="Boolean(dateError)" 
       >
       <span 
@@ -111,12 +120,22 @@ function submit() {
     </label>
 
     <div class="watchlist-form__actions">
-      <button type="submit">
-        {{ submitLabel }}
+      <button
+        type="submit"
+        :disabled="pending || disabled"
+        :aria-busy="pending"
+      >
+        <span
+          v-if="pending"
+          class="watchlist-form__spinner"
+          aria-hidden="true"
+        />
+        {{ pending ? pendingLabel : submitLabel }}
       </button>
       <button
         v-if="cancelLabel"
         type="button"
+        :disabled="pending || disabled"
         class="watchlist-form__cancel"
         @click="emit('cancel')"
       >
@@ -198,5 +217,34 @@ function submit() {
 .watchlist-form__actions button:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+.watchlist-form__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.watchlist-form__spinner {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.35rem;
+  border: 2px solid rgb(255 255 255 / 50%);
+  border-top-color: currentcolor;
+  border-radius: 50%;
+  vertical-align: -0.15rem;
+  animation: watchlist-form-spin 0.8s linear infinite;
+}
+
+@keyframes watchlist-form-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watchlist-form__spinner {
+    animation-duration: 3s;
+  }
 }
 </style>

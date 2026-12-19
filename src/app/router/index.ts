@@ -9,8 +9,7 @@ export function createAppRouter(
     routes: [
       {
         path: '/',
-        name: 'home',
-        component: () => import('@/pages/home/HomePage.vue'),
+        redirect: { name: 'shows' },
       },
       {
         path: '/shows',

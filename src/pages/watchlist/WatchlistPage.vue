@@ -9,22 +9,22 @@ import type { WatchlistEntryInput } from "@/entities/watchlist";
 const watchlist = useWatchlist();
 const itemErrors = ref<Record<number, string>>({});
 
-function updateEntry(showId: number, input: WatchlistEntryInput) {
+async function updateEntry(showId: number, input: WatchlistEntryInput): Promise<void> {
   itemErrors.value[showId] = "";
 
   try {
-    watchlist.update(showId, input);
+    await watchlist.update(showId, input);
   } catch (cause) {
     itemErrors.value[showId] =
       cause instanceof Error ? cause.message : "Не вдалося оновити запис.";
   }
 }
 
-function removeEntry(showId: number) {
+async function removeEntry(showId: number): Promise<void> {
   itemErrors.value[showId] = "";
 
   try {
-    watchlist.remove(showId);
+    await watchlist.remove(showId);
   } catch (cause) {
     itemErrors.value[showId] =
       cause instanceof Error ? cause.message : "Не вдалося видалити серіал.";
@@ -121,6 +121,11 @@ function removeEntry(showId: number) {
             :initial-status="entry.status"
             :initial-watched-at="entry.watchedAt"
             submit-label="Зберегти зміни"
+            :pending="
+              watchlist.pendingMutation?.showId === entry.show.id &&
+                watchlist.pendingMutation?.action === 'update'
+            "
+            :disabled="watchlist.isMutating"
             @save="updateEntry(entry.show.id, $event)"
           />
 
@@ -135,9 +140,27 @@ function removeEntry(showId: number) {
           <button
             class="watchlist__remove"
             type="button"
+            :disabled="watchlist.isMutating"
+            :aria-busy="
+              watchlist.pendingMutation?.showId === entry.show.id &&
+                watchlist.pendingMutation?.action === 'remove'
+            "
             @click="removeEntry(entry.show.id)"
           >
-            Видалити зі списку
+            <span
+              v-if="
+                watchlist.pendingMutation?.showId === entry.show.id &&
+                  watchlist.pendingMutation?.action === 'remove'
+              "
+              class="watchlist__spinner"
+              aria-hidden="true"
+            />
+            {{
+              watchlist.pendingMutation?.showId === entry.show.id &&
+                watchlist.pendingMutation?.action === 'remove'
+                ? "Видалення…"
+                : "Видалити зі списку"
+            }}
           </button>
         </div>
       </li>
@@ -266,6 +289,23 @@ function removeEntry(showId: number) {
 .watchlist__remove:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+
+.watchlist__spinner {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.35rem;
+  border: 2px solid rgb(255 255 255 / 50%);
+  border-top-color: currentcolor;
+  border-radius: 50%;
+  vertical-align: -0.15rem;
+  animation: watchlist-remove-spin 0.8s linear infinite;
+}
+
+@keyframes watchlist-remove-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .watchlist-list-enter-active,
