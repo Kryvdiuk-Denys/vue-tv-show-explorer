@@ -37,10 +37,12 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
         :to="{ name: 'shows' }"
         aria-label="TV Explorer — серіали"
       >
-        <span
-          class="app-header__brand-mark"
+        <img
+          class="app-header__logo"
+          src="/tv-explorer-logo.png"
+          alt=""
           aria-hidden="true"
-        >TV</span>
+        >
         <span class="app-header__brand-copy">
           <span class="app-header__brand-name">TV Explorer</span>
           <span class="app-header__brand-caption">Знайди свою наступну історію</span>
@@ -186,18 +188,11 @@ function isNavigationActive(name: (typeof navigation)[number]['name']): boolean 
   text-decoration: none;
 }
 
-.app-header__brand-mark {
-  display: grid;
-  width: 2.65rem;
-  height: 2.65rem;
-  place-items: center;
-  border-radius: 0.65rem;
-  background: var(--color-primary);
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  box-shadow: none;
+.app-header__logo {
+  width: 3.8rem;
+  height: 3.8rem;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .app-header__brand-copy {

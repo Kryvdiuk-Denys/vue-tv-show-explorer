@@ -13,10 +13,12 @@ const currentYear = new Date().getFullYear();
           :to="{ name: 'shows' }"
           aria-label="TV Explorer — до каталогу серіалів"
         >
-          <span
-            class="app-footer__brand-mark"
+          <img
+            class="app-footer__logo"
+            src="/tv-explorer-logo.png"
+            alt=""
             aria-hidden="true"
-          >TV</span>
+          >
           <span class="app-footer__brand-name">TV Explorer</span>
         </RouterLink>
         <p>Хороші історії завжди знайдуться.</p>
@@ -94,17 +96,11 @@ const currentYear = new Date().getFullYear();
   text-decoration: none;
 }
 
-.app-footer__brand-mark {
-  display: grid;
-  width: 2.45rem;
-  height: 2.45rem;
-  place-items: center;
-  border-radius: 0.65rem;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+.app-footer__logo {
+  width: 3.2rem;
+  height: 3.2rem;
+  flex: 0 0 auto;
+  object-fit: contain;
 }
 
 .app-footer__brand-name {
