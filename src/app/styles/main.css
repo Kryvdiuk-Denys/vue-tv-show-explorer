@@ -59,10 +59,13 @@ a {
 }
 
 .app-shell {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
 }
 
 .app-main {
+  flex: 1 0 auto;
   width: min(78rem, calc(100% - 2.5rem));
   margin: 2.5rem auto 4rem;
 }
