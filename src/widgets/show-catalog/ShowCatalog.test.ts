@@ -2,9 +2,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import PrimeVue from 'primevue/config';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Show } from '@/entities/show';
+import { useToast } from '@/shared/lib/useToast';
 
 import ShowCatalog from './ShowCatalog.vue';
 import { getAllShows, searchShows } from '@/entities/show/api/showRepository';
@@ -86,9 +87,16 @@ async function mountCatalog(path = '/shows') {
 
 describe('ShowCatalog', () => {
   beforeEach(() => {
+    vi.useRealTimers();
     localStorage.clear();
+    useToast().clear();
     vi.mocked(getAllShows).mockReset();
     vi.mocked(searchShows).mockReset();
+  });
+
+  afterEach(() => {
+    useToast().clear();
+    vi.useRealTimers();
   });
 
   it('shows catalog progress while loading all pages', async () => {
@@ -243,6 +251,17 @@ describe('ShowCatalog', () => {
       status: 'want-to-watch',
       watchedAt: null,
     });
+
+    useToast().clear();
+    vi.useFakeTimers();
+    await wrapper.find('.show-card__bookmark').trigger('click');
+    await vi.advanceTimersByTimeAsync(300);
+    await flushPromises();
+    useToast().clear();
+    vi.useRealTimers();
+
+    expect(wrapper.find('.show-card__bookmark').attributes('aria-pressed')).toBe('false');
+    expect(localStorage.getItem('vue-tv-show-explorer:watchlist')).toBe('[]');
     wrapper.unmount();
   });
 

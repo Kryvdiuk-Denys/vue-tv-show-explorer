@@ -7,8 +7,9 @@ withDefaults(
   defineProps<{
     show: Show;
     isWatchlisted?: boolean;
+    watchlistDisabled?: boolean;
   }>(),
-  { isWatchlisted: false },
+  { isWatchlisted: false, watchlistDisabled: false },
 );
 
 defineEmits<{
@@ -72,9 +73,10 @@ defineEmits<{
       class="show-card__bookmark"
       :class="{ 'show-card__bookmark--saved': isWatchlisted }"
       type="button"
-      :aria-label="`${isWatchlisted ? 'Редагувати' : 'Додати'} ${show.name} ${isWatchlisted ? 'у' : 'до'} списку перегляду`"
+      :disabled="watchlistDisabled"
+      :aria-label="`${isWatchlisted ? 'Видалити' : 'Додати'} ${show.name} ${isWatchlisted ? 'зі' : 'до'} списку перегляду`"
       :aria-pressed="isWatchlisted"
-      :title="isWatchlisted ? 'У списку перегляду' : 'Додати до списку перегляду'"
+      :title="isWatchlisted ? 'Видалити зі списку перегляду' : 'Додати до списку перегляду'"
       @click="$emit('bookmark', show.id)"
     >
       <svg

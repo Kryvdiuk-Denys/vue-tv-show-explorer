@@ -72,6 +72,6 @@ describe('ShowCard', () => {
     expect(bookmark.attributes('aria-pressed')).toBe('true');
     expect(bookmark.classes()).toContain('show-card__bookmark--saved');
     expect(bookmark.find('path').attributes('fill')).toBe('currentColor');
-    expect(bookmark.attributes('aria-label')).toContain('Редагувати');
+    expect(bookmark.attributes('aria-label')).toContain('Видалити');
   });
 });

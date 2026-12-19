@@ -242,6 +242,22 @@ function openWatchlistForm(showId: number) {
   isWatchlistModalOpen.value = true;
 }
 
+async function toggleWatchlistFromCard(showId: number): Promise<void> {
+  if (watchlist.isMutating) return;
+
+  const isSaved = watchlist.entries.some((entry) => entry.show.id === showId);
+  if (!isSaved) {
+    openWatchlistForm(showId);
+    return;
+  }
+
+  try {
+    await watchlist.remove(showId);
+  } catch {
+    // The Watchlist store displays an error toast for failed mutations.
+  }
+}
+
 function closeWatchlistForm() {
   if (watchlist.isMutating) return;
   isWatchlistModalOpen.value = false;
@@ -692,7 +708,8 @@ function retry() {
           :key="show.id"
           :show="show"
           :is-watchlisted="watchlistedShowIds.has(show.id)"
-          @bookmark="openWatchlistForm"
+          :watchlist-disabled="watchlist.isMutating"
+          @bookmark="toggleWatchlistFromCard"
         />
       </div>
     </template>
